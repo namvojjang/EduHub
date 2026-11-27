@@ -111,6 +111,41 @@ describe('AdminCoursePage', () => {
     );
   });
 
+  it('교육 완료 회차는 "명단·수료" 버튼, 그 밖의 회차는 "명단" 버튼으로 같은 명단 경로에 간다', () => {
+    const base = detail('OPEN');
+    vi.mocked(useCourseDetail).mockReturnValue({
+      ...base,
+      data: {
+        ...base.data,
+        sessions: [
+          ...base.data.sessions,
+          {
+            id: 72,
+            startAt: '2029-12-02T09:00:00',
+            place: '본사 5층',
+            capacity: 15,
+            remainingSeats: 0,
+            status: 'COMPLETED' as const,
+          },
+        ],
+      },
+    });
+    renderPage();
+
+    const completed = screen.getByRole('link', { name: '2029-12-02 09:00 회차 명단·수료' });
+    expect(completed).toHaveTextContent('명단·수료');
+    expect(completed).toHaveAttribute('href', '/admin/sessions/72/roster');
+
+    const recruiting = screen.getByRole('link', { name: '2030-01-06 09:00 회차 명단' });
+    expect(recruiting).toHaveTextContent(/^명단$/);
+    expect(recruiting).toHaveAttribute('href', '/admin/sessions/70/roster');
+
+    // 동작이 없는 관리 칸은 비우지 않고 "–"를 보인다(모집 중이 아닌 회차 2개).
+    const rows = within(screen.getByRole('table', { name: '회차 관리 목록' })).getAllByRole('row');
+    expect(within(rows[2]).getByText('–')).toBeInTheDocument();
+    expect(within(rows[3]).getByText('–')).toBeInTheDocument();
+  });
+
   it('회차 추가 대화상자에서 저장하면 createSession을 부른다', async () => {
     actions.createSession.mockResolvedValue({});
     renderPage();

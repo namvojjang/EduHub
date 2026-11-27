@@ -2,6 +2,7 @@ import type { AdminCourseSummaryResponse, CourseRequest } from '@eduhub/api-clie
 import {
   ActionIcon,
   Alert,
+  Anchor,
   Badge,
   Button,
   Container,
@@ -18,12 +19,12 @@ import {
 } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
-import { IconBooks, IconDots, IconPlus, IconSearch, IconSearchOff, IconSettings } from '@tabler/icons-react';
+import { IconBooks, IconDots, IconPlus, IconSearch, IconSearchOff } from '@tabler/icons-react';
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getErrorMessage } from '@eduhub/http';
 import { CourseFormDialog } from '../components/CourseFormDialog';
-import { EmptyState } from '@eduhub/ui';
+import { col, dataTableProps, EmptyState } from '@eduhub/ui';
 import { PageHeader } from '../components/PageHeader';
 import { categoryColor } from '../constants/categories';
 import { COURSE_STATUS_COLOR, COURSE_STATUS_LABEL } from '../constants/statusLabels';
@@ -96,7 +97,7 @@ export function AdminCourseListPage() {
   const to = Math.min((page + 1) * size, total);
 
   return (
-    <Container size="xl" p={0}>
+    <Container size="lg" py="md">
       <PageHeader
         breadcrumbs={[{ label: '홈', to: '/' }, { label: '과정 관리' }]}
         title="과정 관리"
@@ -108,7 +109,7 @@ export function AdminCourseListPage() {
         }
       />
 
-      <Paper withBorder p="md" mb="md">
+      <Paper withBorder radius="lg" shadow="xs" p="lg" mb="xl">
         <form onSubmit={handleSearch}>
           <Group wrap="wrap" align="flex-end">
             <TextInput
@@ -137,12 +138,12 @@ export function AdminCourseListPage() {
       )}
 
       {!loading && !error && (
-        <Text size="sm" c="dimmed" mb="xs">
+        <Text size="sm" c="dimmed" mb="md">
           {`전체 ${total}개`}
         </Text>
       )}
 
-      <Paper withBorder mb="md">
+      <Paper withBorder radius="lg" shadow="xs" mb="md">
         {loading ? (
           <Stack role="status" aria-label="불러오는 중" aria-busy="true" gap="sm" p="md">
             {Array.from({ length: 5 }, (_, i) => (
@@ -158,13 +159,13 @@ export function AdminCourseListPage() {
           ))
         ) : (
           <Table.ScrollContainer minWidth={560}>
-            <Table highlightOnHover verticalSpacing="sm" aria-label="관리자 과정 목록">
+            <Table {...dataTableProps} aria-label="관리자 과정 목록">
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>과정명</Table.Th>
-                  <Table.Th w={120}>분류</Table.Th>
-                  <Table.Th w={100}>상태</Table.Th>
-                  <Table.Th w={80} ta="right">
+                  <Table.Th {...col.text}>과정명</Table.Th>
+                  <Table.Th {...col.status}>분류</Table.Th>
+                  <Table.Th {...col.status}>상태</Table.Th>
+                  <Table.Th {...col.action} w={72}>
                     관리
                   </Table.Th>
                 </Table.Tr>
@@ -172,46 +173,58 @@ export function AdminCourseListPage() {
               <Table.Tbody>
                 {courses.map((course) => (
                   <Table.Tr key={course.id}>
-                    <Table.Td>{course.title}</Table.Td>
-                    <Table.Td>
+                    <Table.Td {...col.text}>
+                      {/* 과정 이름이 상세(회차·명단) 링크다. id가 없으면 이동할 곳이 없어 글자만 보인다. */}
+                      {course.id != null ? (
+                        <Anchor component={Link} to={`/admin/courses/${course.id}`} fw={500}>
+                          {course.title}
+                        </Anchor>
+                      ) : (
+                        course.title
+                      )}
+                    </Table.Td>
+                    <Table.Td {...col.status}>
                       <Badge variant="light" color={categoryColor(course.category)}>
                         {course.category}
                       </Badge>
                     </Table.Td>
-                    <Table.Td>
+                    <Table.Td {...col.status}>
                       {course.status ? (
                         <Badge variant="light" color={COURSE_STATUS_COLOR[course.status] ?? 'gray'}>
                           {COURSE_STATUS_LABEL[course.status] ?? course.status}
                         </Badge>
                       ) : (
-                        '-'
+                        '–'
                       )}
                     </Table.Td>
-                    <Table.Td ta="right">
-                      <Menu position="bottom-end" withinPortal>
-                        <Menu.Target>
-                          <ActionIcon variant="subtle" color="gray" aria-label={`${course.title} 작업`}>
-                            <IconDots size={18} />
-                          </ActionIcon>
-                        </Menu.Target>
-                        <Menu.Dropdown>
-                          {/* id가 없으면 이동할 곳이 없으므로 항목을 그리지 않는다. */}
-                          {course.id != null && (
-                            <Menu.Item
-                              component={Link}
-                              to={`/admin/courses/${course.id}`}
-                              leftSection={<IconSettings size={16} />}
+                    <Table.Td {...col.action} w={72}>
+                      {/* 메뉴에는 "종료"만 있다. 운영 중인 과정만 종료할 수 있으므로 그 밖에는 "–". */}
+                      {course.status !== 'OPEN' ? (
+                        <Text span c="dimmed">
+                          –
+                        </Text>
+                      ) : (
+                        <Menu position="bottom-end" withinPortal>
+                          <Menu.Target>
+                            <ActionIcon
+                              variant="subtle"
+                              color="gray"
+                              aria-label={`${course.title} 작업`}
                             >
-                              관리
-                            </Menu.Item>
-                          )}
-                          {course.status === 'OPEN' && (
-                            <Menu.Item color="red" disabled={actions.pending} onClick={() => confirmClose(course)}>
+                              <IconDots size={18} />
+                            </ActionIcon>
+                          </Menu.Target>
+                          <Menu.Dropdown>
+                            <Menu.Item
+                              color="red"
+                              disabled={actions.pending}
+                              onClick={() => confirmClose(course)}
+                            >
                               종료
                             </Menu.Item>
-                          )}
-                        </Menu.Dropdown>
-                      </Menu>
+                          </Menu.Dropdown>
+                        </Menu>
+                      )}
                     </Table.Td>
                   </Table.Tr>
                 ))}
@@ -242,7 +255,11 @@ export function AdminCourseListPage() {
         </Group>
       </Group>
 
-      <CourseFormDialog open={createOpen} onClose={() => setCreateOpen(false)} onSubmit={handleCreate} />
+      <CourseFormDialog
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        onSubmit={handleCreate}
+      />
     </Container>
   );
 }

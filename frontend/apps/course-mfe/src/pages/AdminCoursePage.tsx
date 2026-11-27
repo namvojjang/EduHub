@@ -18,12 +18,20 @@ import {
 } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
-import { IconCalendarOff, IconDots, IconPencil, IconSearchOff } from '@tabler/icons-react';
+import {
+  IconCalendarOff,
+  IconDots,
+  IconPencil,
+  IconPlus,
+  IconSearchOff,
+  IconUsers,
+} from '@tabler/icons-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getErrorMessage } from '@eduhub/http';
 import { CourseFormDialog } from '../components/CourseFormDialog';
-import { EmptyState, formatDateTime } from '@eduhub/ui';
+import { col, dataTableProps, EmptyState, formatDateTime } from '@eduhub/ui';
+import { PageHeader } from '../components/PageHeader';
 import { SessionFormDialog } from '../components/SessionFormDialog';
 import { categoryColor } from '../constants/categories';
 import {
@@ -118,15 +126,47 @@ export function AdminCoursePage() {
   };
 
   return (
-    <Container size="lg" p={0}>
-      <Breadcrumbs mb="md">
-        <Anchor component={Link} to="/admin/courses" size="sm">
-          과정 관리
-        </Anchor>
-        <Text size="sm" c="dimmed" aria-current="page">
-          {data?.title ?? '과정 정보'}
-        </Text>
-      </Breadcrumbs>
+    <Container size="lg" py="md">
+      {data ? (
+        <PageHeader
+          breadcrumbs={[
+            { label: '과정 관리', to: '/admin/courses' },
+            { label: data.title ?? '과정 정보' },
+          ]}
+          title={data.title ?? '과정 정보'}
+          meta={
+            <Group gap="xs">
+              <Badge variant="light" color={color}>
+                {data.category}
+              </Badge>
+              {data.status && (
+                <Badge variant="light" color={COURSE_STATUS_COLOR[data.status] ?? 'gray'}>
+                  {COURSE_STATUS_LABEL[data.status] ?? data.status}
+                </Badge>
+              )}
+            </Group>
+          }
+          description={data.description}
+          actions={
+            <Button
+              variant="default"
+              leftSection={<IconPencil size={16} />}
+              onClick={() => setCourseDialogOpen(true)}
+            >
+              과정 정보 수정
+            </Button>
+          }
+        />
+      ) : (
+        <Breadcrumbs mb="xl">
+          <Anchor component={Link} to="/admin/courses" size="sm">
+            과정 관리
+          </Anchor>
+          <Text size="sm" c="dimmed" aria-current="page">
+            과정 정보
+          </Text>
+        </Breadcrumbs>
+      )}
 
       {loading && !data && (
         <Stack role="status" aria-label="불러오는 중" aria-busy="true" gap="md">
@@ -158,40 +198,15 @@ export function AdminCoursePage() {
 
       {data && (
         <>
-          <Card withBorder padding="lg" mb="lg">
-            <Card.Section h={6} bg={`${color}.6`} />
-            <Group justify="space-between" align="flex-start" wrap="nowrap" mt="md">
-              <Stack gap="sm">
-                <Group gap="xs">
-                  <Badge variant="light" color={color}>
-                    {data.category}
-                  </Badge>
-                  {data.status && (
-                    <Badge variant="light" color={COURSE_STATUS_COLOR[data.status] ?? 'gray'}>
-                      {COURSE_STATUS_LABEL[data.status] ?? data.status}
-                    </Badge>
-                  )}
-                </Group>
-                <Title order={2}>{data.title}</Title>
-                {data.description && (
-                  <Text c="dimmed" style={{ whiteSpace: 'pre-line' }}>
-                    {data.description}
-                  </Text>
-                )}
-              </Stack>
-              <Button
-                variant="default"
-                leftSection={<IconPencil size={16} />}
-                onClick={() => setCourseDialogOpen(true)}
-              >
-                과정 정보 수정
-              </Button>
-            </Group>
-          </Card>
-
-          <Card withBorder padding={0}>
-            <Group justify="space-between" p="md" pb="xs">
-              <Title order={3}>회차</Title>
+          {/* 시안 ②: 회차 섹션 = 카드 안에 머리("회차 n개" + 회차 추가)와 표 */}
+          <Card withBorder radius="lg" shadow="xs" padding={0}>
+            <Group justify="space-between" p="lg" pb="md">
+              <Title order={3} fz={20} fw={700}>
+                회차
+                <Text span fz="sm" fw={400} c="dimmed" ml="xs">
+                  {`${sessions.length}개`}
+                </Text>
+              </Title>
               {/* 종료된 과정에는 회차를 추가할 수 없다 (D-02). */}
               <Group gap="sm">
                 {!isOpen && (
@@ -199,7 +214,11 @@ export function AdminCoursePage() {
                     종료된 과정에는 회차를 추가할 수 없습니다.
                   </Text>
                 )}
-                <Button disabled={!isOpen} onClick={() => setSessionDialog({ mode: 'create' })}>
+                <Button
+                  leftSection={<IconPlus size={16} />}
+                  disabled={!isOpen}
+                  onClick={() => setSessionDialog({ mode: 'create' })}
+                >
                   회차 추가
                 </Button>
               </Group>
@@ -207,84 +226,94 @@ export function AdminCoursePage() {
             {sessions.length === 0 ? (
               <EmptyState icon={<IconCalendarOff size={28} />} title="등록된 회차가 없습니다." />
             ) : (
-              <Table.ScrollContainer minWidth={640}>
-                <Table verticalSpacing="sm" aria-label="회차 관리 목록">
+              <Table.ScrollContainer minWidth={720}>
+                <Table {...dataTableProps} aria-label="회차 관리 목록">
                   <Table.Thead>
                     <Table.Tr>
-                      <Table.Th>일정</Table.Th>
-                      <Table.Th>장소</Table.Th>
-                      <Table.Th ta="right">정원</Table.Th>
-                      <Table.Th ta="right">남은 자리</Table.Th>
-                      <Table.Th>상태</Table.Th>
-                      <Table.Th w={80}>명단</Table.Th>
-                      <Table.Th w={60} ta="right">
+                      <Table.Th {...col.date}>일정</Table.Th>
+                      <Table.Th {...col.text}>장소</Table.Th>
+                      <Table.Th {...col.num}>정원</Table.Th>
+                      <Table.Th {...col.num}>남은 자리</Table.Th>
+                      <Table.Th {...col.status}>상태</Table.Th>
+                      <Table.Th {...col.action}>명단·수료</Table.Th>
+                      <Table.Th {...col.action} w={72}>
                         관리
                       </Table.Th>
                     </Table.Tr>
                   </Table.Thead>
                   <Table.Tbody>
-                    {sessions.map((session) => (
-                      <Table.Tr key={session.id}>
-                        <Table.Td>{formatDateTime(session.startAt)}</Table.Td>
-                        <Table.Td>{session.place}</Table.Td>
-                        <Table.Td ta="right">{session.capacity}</Table.Td>
-                        <Table.Td ta="right">{session.remainingSeats ?? '-'}</Table.Td>
-                        <Table.Td>
-                          {session.status ? (
-                            <Badge
-                              variant="light"
-                              color={SESSION_STATUS_COLOR[session.status] ?? 'gray'}
-                            >
-                              {SESSION_STATUS_LABEL[session.status] ?? session.status}
-                            </Badge>
-                          ) : (
-                            '-'
-                          )}
-                        </Table.Td>
-                        <Table.Td>
-                          {session.id != null && (
-                            <Anchor
-                              component={Link}
-                              to={`/admin/sessions/${session.id}/roster`}
-                              size="sm"
-                              aria-label={`${formatDateTime(session.startAt)} 회차 명단`}
-                            >
-                              명단
-                            </Anchor>
-                          )}
-                        </Table.Td>
-                        <Table.Td ta="right">
-                          {/* 모집 중인 회차만 수정·마감할 수 있다 (D-01). 아니면 메뉴 버튼을 숨긴다. */}
-                          {session.status === 'RECRUITING' && (
-                            <Menu position="bottom-end" withinPortal>
-                              <Menu.Target>
-                                <ActionIcon
-                                  variant="subtle"
-                                  color="gray"
-                                  aria-label={`${formatDateTime(session.startAt)} 회차 작업`}
-                                >
-                                  <IconDots size={18} />
-                                </ActionIcon>
-                              </Menu.Target>
-                              <Menu.Dropdown>
-                                <Menu.Item
-                                  onClick={() => setSessionDialog({ mode: 'edit', session })}
-                                >
-                                  수정
-                                </Menu.Item>
-                                <Menu.Item
-                                  color="red"
-                                  disabled={actions.pending}
-                                  onClick={() => confirmCloseSession(session)}
-                                >
-                                  모집 마감
-                                </Menu.Item>
-                              </Menu.Dropdown>
-                            </Menu>
-                          )}
-                        </Table.Td>
-                      </Table.Tr>
-                    ))}
+                    {sessions.map((session) => {
+                      const completed = session.status === 'COMPLETED';
+                      return (
+                        <Table.Tr key={session.id}>
+                          <Table.Td {...col.date}>{formatDateTime(session.startAt)}</Table.Td>
+                          <Table.Td {...col.text}>{session.place}</Table.Td>
+                          <Table.Td {...col.num}>{session.capacity}</Table.Td>
+                          <Table.Td {...col.num}>{session.remainingSeats ?? '–'}</Table.Td>
+                          <Table.Td {...col.status}>
+                            {session.status ? (
+                              <Badge
+                                variant="light"
+                                color={SESSION_STATUS_COLOR[session.status] ?? 'gray'}
+                              >
+                                {SESSION_STATUS_LABEL[session.status] ?? session.status}
+                              </Badge>
+                            ) : (
+                              '–'
+                            )}
+                          </Table.Td>
+                          <Table.Td {...col.action}>
+                            {/* 교육 완료 회차는 수료 처리가 남아 있어 light로 강조한다. 그 밖에는 "명단" 보기. */}
+                            {session.id != null && (
+                              <Button
+                                component={Link}
+                                to={`/admin/sessions/${session.id}/roster`}
+                                size="xs"
+                                variant={completed ? 'light' : 'default'}
+                                leftSection={completed ? <IconUsers size={14} /> : undefined}
+                                aria-label={`${formatDateTime(session.startAt)} 회차 ${completed ? '명단·수료' : '명단'}`}
+                              >
+                                {completed ? '명단·수료' : '명단'}
+                              </Button>
+                            )}
+                          </Table.Td>
+                          <Table.Td {...col.action} w={72}>
+                            {/* 모집 중인 회차만 수정·마감할 수 있다 (D-01). 아니면 "–". */}
+                            {session.status === 'RECRUITING' ? (
+                              <Menu position="bottom-end" withinPortal>
+                                <Menu.Target>
+                                  <ActionIcon
+                                    variant="subtle"
+                                    color="gray"
+                                    aria-label={`${formatDateTime(session.startAt)} 회차 작업`}
+                                  >
+                                    <IconDots size={18} />
+                                  </ActionIcon>
+                                </Menu.Target>
+                                <Menu.Dropdown>
+                                  <Menu.Item
+                                    onClick={() => setSessionDialog({ mode: 'edit', session })}
+                                  >
+                                    수정
+                                  </Menu.Item>
+                                  <Menu.Item
+                                    color="red"
+                                    disabled={actions.pending}
+                                    onClick={() => confirmCloseSession(session)}
+                                  >
+                                    모집 마감
+                                  </Menu.Item>
+                                </Menu.Dropdown>
+                              </Menu>
+                            ) : (
+                              <Text span c="dimmed">
+                                –
+                              </Text>
+                            )}
+                          </Table.Td>
+                        </Table.Tr>
+                      );
+                    })}
                   </Table.Tbody>
                 </Table>
               </Table.ScrollContainer>

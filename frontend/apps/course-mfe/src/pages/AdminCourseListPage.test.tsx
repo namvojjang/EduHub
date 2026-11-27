@@ -55,14 +55,30 @@ describe('AdminCourseListPage', () => {
   it('종료된 과정도 상태와 함께 보여 주고, 운영 중인 과정만 종료할 수 있다', async () => {
     renderPage();
 
-    const rows = within(screen.getByRole('table', { name: '관리자 과정 목록' })).getAllByRole('row');
+    const rows = within(screen.getByRole('table', { name: '관리자 과정 목록' })).getAllByRole(
+      'row',
+    );
     expect(rows[1]).toHaveTextContent('Java 기초');
     expect(rows[1]).toHaveTextContent('운영 중');
     expect(rows[2]).toHaveTextContent('종료');
     expect(screen.getByText('전체 2개')).toBeInTheDocument();
 
     expect(await openMenuItem('Java 기초', '종료')).toBeEnabled();
-    expect(screen.getByRole('menuitem', { name: '관리', hidden: true })).toBeInTheDocument();
+    // 메뉴에는 "종료"만 있다: 상세로 가는 "관리" 항목은 이름 링크로 옮겼다.
+    expect(screen.queryByRole('menuitem', { name: '관리', hidden: true })).not.toBeInTheDocument();
+  });
+
+  it('과정 이름은 과정 관리 상세로 가는 링크다', () => {
+    renderPage();
+
+    expect(screen.getByRole('link', { name: 'Java 기초' })).toHaveAttribute(
+      'href',
+      '/admin/courses/1',
+    );
+    expect(screen.getByRole('link', { name: '옛 과정' })).toHaveAttribute(
+      'href',
+      '/admin/courses/2',
+    );
   });
 
   it('다른 작업이 진행 중이면 종료 메뉴 항목이 비활성화된다', async () => {
@@ -72,23 +88,28 @@ describe('AdminCourseListPage', () => {
     expect(await openMenuItem('Java 기초', '종료')).toBeDisabled();
   });
 
-  it('종료된 과정의 메뉴에는 종료 항목이 없다', async () => {
+  it('종료된 과정에는 종료할 수 있는 메뉴가 없다', () => {
     renderPage();
 
-    expect(await openMenuItem('옛 과정', '관리')).toBeInTheDocument();
-    expect(screen.queryByRole('menuitem', { name: '종료', hidden: true })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '옛 과정 작업' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Java 기초 작업' })).toBeInTheDocument();
   });
 
-  it('id가 없는 과정의 메뉴에는 관리 항목이 없다', async () => {
+  it('id가 없는 과정은 이름이 링크가 아니다', async () => {
     vi.mocked(useAdminCourses).mockReturnValue({
-      data: { content: [{ title: '번호 없는 과정', category: '개발', status: 'OPEN' }], page: 0, size: 20, totalElements: 1 },
+      data: {
+        content: [{ title: '번호 없는 과정', category: '개발', status: 'OPEN' }],
+        page: 0,
+        size: 20,
+        totalElements: 1,
+      },
       loading: false,
       error: null,
     });
     renderPage();
 
     expect(await openMenuItem('번호 없는 과정', '종료')).toBeInTheDocument();
-    expect(screen.queryByRole('menuitem', { name: '관리', hidden: true })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '번호 없는 과정' })).not.toBeInTheDocument();
   });
 
   it('과정 등록 대화상자에서 저장하면 createCourse를 부른다', async () => {
@@ -119,7 +140,9 @@ describe('AdminCourseListPage', () => {
     fireEvent.click(await openMenuItem('Java 기초', '종료'));
     fireEvent.click(await screen.findByRole('button', { name: '취소' }));
 
-    await waitFor(() => expect(screen.queryByRole('button', { name: '취소' })).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: '취소' })).not.toBeInTheDocument(),
+    );
     expect(actions.closeCourse).not.toHaveBeenCalled();
   });
 

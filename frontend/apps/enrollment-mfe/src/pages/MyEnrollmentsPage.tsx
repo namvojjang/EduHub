@@ -20,7 +20,7 @@ import axios from 'axios';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getErrorMessage } from '@eduhub/http';
-import { EmptyState, formatDateTime } from '@eduhub/ui';
+import { col, dataTableProps, EmptyState, formatDateTime } from '@eduhub/ui';
 import {
   ENROLLMENT_STATUS_COLOR,
   ENROLLMENT_STATUS_LABEL,
@@ -113,9 +113,16 @@ export function MyEnrollmentsPage() {
   const rows = data ?? [];
 
   return (
-    <Container size="xl" p={0}>
+    <Container size="lg" py="md">
       <Stack gap="md">
-        <Title order={2}>내 신청 내역</Title>
+        <Stack gap="xs" mb="md">
+          <Title order={2} fz={28} fw={700}>
+            내 신청 내역
+          </Title>
+          <Text c="dimmed">
+            신청한 회차의 상태를 확인하고, 확정·대기 신청은 취소할 수 있습니다.
+          </Text>
+        </Stack>
         <SegmentedControl
           data={FILTERS}
           value={filter}
@@ -147,31 +154,35 @@ export function MyEnrollmentsPage() {
         )}
 
         {error === null && rows.length > 0 && (
-          <Paper withBorder>
-            <Table.ScrollContainer minWidth={720}>
-              <Table verticalSpacing="sm" aria-label="내 신청 내역">
+          <Paper withBorder radius="lg" shadow="xs">
+            <Table.ScrollContainer minWidth={820}>
+              <Table {...dataTableProps} aria-label="내 신청 내역">
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>과정</Table.Th>
-                    <Table.Th>시작 일시</Table.Th>
-                    <Table.Th>장소</Table.Th>
-                    <Table.Th>상태</Table.Th>
-                    <Table.Th>신청일</Table.Th>
-                    <Table.Th>동작</Table.Th>
+                    <Table.Th {...col.text}>과정</Table.Th>
+                    <Table.Th {...col.date}>시작 일시</Table.Th>
+                    <Table.Th {...col.text}>장소</Table.Th>
+                    <Table.Th {...col.status} w={200}>
+                      상태
+                    </Table.Th>
+                    <Table.Th {...col.date}>신청일</Table.Th>
+                    <Table.Th {...col.action} w={96}>
+                      동작
+                    </Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
                   {rows.map((e, index) => (
                     <Table.Tr key={e.enrollmentId ?? index}>
-                      <Table.Td>
-                        <Anchor component={Link} to={`/courses/${e.courseId}`}>
+                      <Table.Td {...col.text}>
+                        <Anchor component={Link} to={`/courses/${e.courseId}`} fw={500}>
                           {e.courseTitle}
                         </Anchor>
                       </Table.Td>
-                      <Table.Td>{formatDateTime(e.sessionStartAt)}</Table.Td>
-                      <Table.Td>{e.place ?? '-'}</Table.Td>
-                      <Table.Td>
-                        <Group gap="xs" wrap="nowrap">
+                      <Table.Td {...col.date}>{formatDateTime(e.sessionStartAt)}</Table.Td>
+                      <Table.Td {...col.text}>{e.place ?? '–'}</Table.Td>
+                      <Table.Td {...col.status} w={200}>
+                        <Group gap="xs" wrap="nowrap" justify="center">
                           <Badge color={ENROLLMENT_STATUS_COLOR[e.status ?? ''] ?? 'gray'}>
                             {statusText(e)}
                           </Badge>
@@ -182,23 +193,25 @@ export function MyEnrollmentsPage() {
                           )}
                         </Group>
                       </Table.Td>
-                      <Table.Td>{formatDateTime(e.appliedAt)}</Table.Td>
-                      <Table.Td>
+                      <Table.Td {...col.date}>{formatDateTime(e.appliedAt)}</Table.Td>
+                      <Table.Td {...col.action} w={96}>
                         {e.enrollmentId !== undefined &&
-                          (e.status === 'CONFIRMED' || e.status === 'WAITING') && (
-                            <Button
-                              size="xs"
-                              color="red"
-                              variant="light"
-                              disabled={pending}
-                              aria-label={
-                                e.courseTitle ? `${e.courseTitle} 신청 취소` : '신청 취소'
-                              }
-                              onClick={() => confirmCancel(e)}
-                            >
-                              취소
-                            </Button>
-                          )}
+                        (e.status === 'CONFIRMED' || e.status === 'WAITING') ? (
+                          <Button
+                            size="xs"
+                            color="red"
+                            variant="light"
+                            disabled={pending}
+                            aria-label={e.courseTitle ? `${e.courseTitle} 신청 취소` : '신청 취소'}
+                            onClick={() => confirmCancel(e)}
+                          >
+                            취소
+                          </Button>
+                        ) : (
+                          <Text span c="dimmed">
+                            –
+                          </Text>
+                        )}
                       </Table.Td>
                     </Table.Tr>
                   ))}

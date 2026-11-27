@@ -1,4 +1,4 @@
-import { Badge, Card, Group, Progress, Stack, Text } from '@mantine/core';
+import { Badge, Card, Flex, Group, Progress, Stack, Text } from '@mantine/core';
 import { formatDateTime } from '@eduhub/ui';
 import { IconMapPin } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
@@ -10,7 +10,7 @@ interface SessionCardProps {
   capacity?: number; // 생성된 API 타입이 모두 선택값이라 그대로 받는다
   remainingSeats?: number;
   status?: string;
-  /** 카드 오른쪽 아래에 그릴 동작(신청 버튼 등). 이 컴포넌트는 내용을 모른다. */
+  /** 카드 오른쪽(상태 배지 옆)에 그릴 동작(신청 버튼 등). 이 컴포넌트는 내용을 모른다. */
   action?: ReactNode;
 }
 
@@ -37,10 +37,16 @@ export function SessionCard({
     : 0;
 
   return (
-    <Card withBorder padding="md">
-      <Group justify="space-between" align="flex-start" wrap="wrap" gap="md">
-        <Stack gap={4}>
-          <Text fw={700} size="xl">
+    <Card withBorder radius="lg" shadow="xs" padding="lg">
+      {/* 설계 2-6: 일정·장소 / 남은 자리+막대 / 상태+신청 버튼. 768px 미만은 세로로 쌓는다. */}
+      <Flex
+        direction={{ base: 'column', sm: 'row' }}
+        justify="space-between"
+        align={{ base: 'stretch', sm: 'center' }}
+        gap="md"
+      >
+        <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
+          <Text fw={700} fz="lg" style={{ fontVariantNumeric: 'tabular-nums' }}>
             {formatDateTime(startAt)}
           </Text>
           <Group gap={4} c="dimmed" wrap="nowrap">
@@ -50,7 +56,19 @@ export function SessionCard({
             </Text>
           </Group>
         </Stack>
-        <Group gap="xs">
+
+        <Stack gap={6} w={{ base: '100%', sm: 160 }} style={{ flex: 'none' }}>
+          <Text size="sm" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {'남은 자리 '}
+            <Text span fw={600} c={full ? 'red' : undefined}>
+              {full ? '0 (정원 마감)' : (remainingSeats ?? '-')}
+            </Text>
+            {` / ${capacity ?? '-'}`}
+          </Text>
+          <Progress value={filled} color={color} size="sm" aria-label="신청 현황" />
+        </Stack>
+
+        <Flex gap="sm" wrap="wrap" align="center" justify={{ base: 'flex-start', sm: 'flex-end' }}>
           {nearlyFull && (
             <Badge variant="light" color="orange">
               마감 임박
@@ -61,22 +79,9 @@ export function SessionCard({
               {SESSION_STATUS_LABEL[status] ?? status}
             </Badge>
           )}
-        </Group>
-      </Group>
-
-      <Group justify="space-between" align="flex-end" wrap="wrap" gap="md" mt="md">
-        <Stack gap={6} style={{ flex: 1, minWidth: 200 }}>
-          <Progress value={filled} color={color} size="sm" aria-label="신청 현황" />
-          <Text size="sm">
-            {'남은 자리 '}
-            <Text span fw={600} c={full ? 'red' : undefined}>
-              {full ? '0 (정원 마감)' : (remainingSeats ?? '-')}
-            </Text>
-            {` / ${capacity ?? '-'}`}
-          </Text>
-        </Stack>
-        {action}
-      </Group>
+          {action}
+        </Flex>
+      </Flex>
     </Card>
   );
 }
