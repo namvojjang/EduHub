@@ -90,11 +90,16 @@ describe('RosterPage', () => {
     getRosterMock.mockResolvedValue({ data: roster } as never);
     renderPage();
 
-    expect(await screen.findByRole('heading', { name: 'Java 기초 명단' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '명단·수료' })).toBeInTheDocument();
     expect(getRosterMock).toHaveBeenCalledWith(4);
     expect(screen.getByText('2026-12-01 09:00 · 정원 20명')).toBeInTheDocument();
     expect(screen.getByText('모집 중')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '← 과정 관리로' })).toHaveAttribute(
+    // 경로: 과정 관리 / 과정명 / 명단 (과정명은 과정 화면으로)
+    expect(screen.getByRole('link', { name: '과정 관리' })).toHaveAttribute(
+      'href',
+      '/admin/courses',
+    );
+    expect(screen.getByRole('link', { name: 'Java 기초' })).toHaveAttribute(
       'href',
       '/admin/courses/9',
     );
@@ -114,6 +119,16 @@ describe('RosterPage', () => {
     expect(waiting.getByText('대기 1번')).toBeInTheDocument();
     expect(waiting.getByText('이대기')).toBeInTheDocument();
     expect(waiting.getByText('E1003')).toBeInTheDocument();
+  });
+
+  it('섹션 제목은 이름만, 인원 수는 제목 밖 문구로 보인다', async () => {
+    getRosterMock.mockResolvedValue({ data: roster } as never);
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: '확정자' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '대기자' })).toBeInTheDocument();
+    expect(screen.getByText(`${roster.confirmed.length}명`)).toBeInTheDocument();
+    expect(screen.getByText(`${roster.waiting.length}명`)).toBeInTheDocument();
   });
 
   it('확정자·대기자가 없으면 안내를 보인다', async () => {
@@ -313,7 +328,7 @@ describe('RosterPage 교육 완료·수료 처리', () => {
     fireEvent.click(await screen.findByRole('button', { name: '교육 완료 처리' }));
     await screen.findByRole('dialog');
     // 페이지만 내리고 ModalsProvider는 남긴다: 스스로 닫지 않으면 모달이 남는다.
-    fireEvent.click(screen.getByRole('link', { name: '← 과정 관리로' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Java 기초' }));
     expect(await screen.findByText('과정 화면')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
@@ -524,7 +539,7 @@ describe('RosterPage 교육 완료·수료 처리', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: '교육 완료 처리' }));
     await waitFor(() => expect(completeMock).toHaveBeenCalledTimes(1));
 
-    fireEvent.click(screen.getByRole('link', { name: '← 과정 관리로' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Java 기초' }));
     expect(await screen.findByText('과정 화면')).toBeInTheDocument();
     await act(async () => resolveComplete({ data: {} } as never));
     expect(screen.queryByText('교육 완료로 처리했습니다.')).not.toBeInTheDocument();
