@@ -1,7 +1,7 @@
 # 구현계획: 디자인 시스템 적용
 
 - 설계명세: `docs/design/UI-design-system.md` (이 계획에 없는 결정은 명세를 따른다). 값의 기준: `docs/design/UI-style-guide.md`, `docs/design/eduhub-tokens.css`, 시안 PNG `docs/design/ui-shots/`
-- 상태: 초안 (2026-11-30, 승인 대기)
+- 상태: 승인됨 (2026-11-30)
 - 브랜치: `feature/week6-design-system` (main 최신에서. 디자인 문서는 `chore/ui-style-guide`를 먼저 머지하거나 이 브랜치에 포함)
 - 진행: 작업마다 `eduhub-team-kit:implementer` 구현 → `eduhub-team-kit:reviewer` 검토(심각·경고 수정·재검토 최대 2회) → 작업별 커밋. 끝나면 critical-reviewer 최종 검토.
 - 공통 제약: 생성 API 클라이언트·백엔드·API 변경 없음. 화면 동작(조회 인자, 노출 조건, 취소·종료 흐름)은 그대로. 화면 코드에 hex·숫자 간격(`mt={4}` 등) 금지 — 테마 키·`ICON`·`@eduhub/ui` 컴포넌트만. remote끼리 import 금지(슬롯으로 조립).

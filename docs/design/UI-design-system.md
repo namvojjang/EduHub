@@ -1,6 +1,6 @@
 # 설계명세: 디자인 시스템 적용 (스타일 가이드 → 코드)
 
-- 상태: 초안 (2026-11-30, 승인 대기). 구현계획: `docs/plans/UI-design-system.md`
+- 상태: 승인됨 (2026-11-30). 구현계획: `docs/plans/UI-design-system.md`
 - 기준: `docs/design/UI-style-guide.md`(토큰·컴포넌트 규칙), 시안 `docs/design/eduhub-ui.figcraft`(화면 PNG `docs/design/ui-shots/`), 토큰 값 `docs/design/eduhub-tokens.css`
 - 관련: NFR-07(세 앱 같은 테마·경계 규칙), NFR-08(설명 가능성), FR-01·02·03·04~08 화면, D-06(로그인 먼저)
 - 이전 결정과의 관계: `docs/design/UI-polish.md` 2장(화면 디자인 규칙)을 **이 명세 2장의 값으로 대체**한다. UI-polish의 나머지(표 열 프리셋 `col`, 빈 셀 "–", 반응형 처리, 표 링크)는 그대로 유지한다.
