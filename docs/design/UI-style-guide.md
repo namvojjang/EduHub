@@ -149,7 +149,7 @@
 
 ## 4. 코드 반영 범위 (별도 구현계획에서)
 
-- `apps/shell/src/theme.ts`: spacing·radius·fontSizes·lineHeights·shadows·components 기본값(Button sm, Badge sm/light/sm, Card withBorder/lg/padding 20, ActionIcon variant subtle, Table verticalSpacing sm 등)
+- `packages/ui/src/theme.ts`(shell의 `apps/shell/src/theme.ts`는 재수출): spacing·radius·fontSizes·lineHeights·shadows·components 기본값(Button sm, Badge sm/light/sm, Card withBorder/lg/padding 20, ActionIcon variant subtle, Table verticalSpacing sm 등)
 - `@eduhub/ui`: `PageHeader`(지금 course-mfe에만 있음 → 공용으로), `Section`, `StatItem`, `EmptyState` 규격 맞춤, `ICON` 상수(`{ size: 16, stroke: 1.75 }` 등)
 - `constants/statusLabels`: 1.3절 색 표로 통일(두 remote가 같은 표를 쓰도록 `@eduhub/ui`로)
 - 각 화면: 1.8절 레이아웃과 2절 템플릿에 맞춰 여백 값을 키로 바꾼다

@@ -12,6 +12,37 @@ describe('eduhubTheme', () => {
     expect(eduhubTheme.lineHeights?.md).toBe('1.57');
   });
 
+  it('spacing·radius·fontSizes·lineHeights 전체', () => {
+    expect(eduhubTheme.spacing).toEqual({
+      xs: '8px',
+      sm: '12px',
+      md: '16px',
+      lg: '24px',
+      xl: '32px',
+    });
+    expect(eduhubTheme.radius).toEqual({ sm: '6px', md: '8px', lg: '14px', xl: '20px' });
+    expect(eduhubTheme.fontSizes).toEqual({
+      xs: '12px',
+      sm: '13px',
+      md: '14px',
+      lg: '16px',
+      xl: '20px',
+    });
+    expect(eduhubTheme.lineHeights).toEqual({
+      xs: '1.33',
+      sm: '1.54',
+      md: '1.57',
+      lg: '1.5',
+      xl: '1.4',
+    });
+  });
+
+  it('그림자 md는 강조용 2겹이다', () => {
+    expect(eduhubTheme.shadows?.md).toBe(
+      '0 2px 4px rgba(0, 0, 0, 0.05), 0 10px 24px rgba(0, 0, 0, 0.08)',
+    );
+  });
+
   it('그림자 sm은 2겹이다', () => {
     expect(eduhubTheme.shadows?.sm).toBe(
       '0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 16px rgba(0, 0, 0, 0.05)',

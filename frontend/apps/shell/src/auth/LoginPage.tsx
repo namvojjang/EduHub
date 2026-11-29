@@ -133,7 +133,9 @@ export function LoginPage() {
                   <Icon size={22} />
                 </ThemeIcon>
                 <div>
-                  <Text fw={600}>{title}</Text>
+                  <Text fw={600} fz={16}>
+                    {title}
+                  </Text>
                   <Text fz={14} opacity={0.8}>
                     {description}
                   </Text>
@@ -163,7 +165,7 @@ export function LoginPage() {
             </Text>
           </Group>
 
-          <Paper withBorder shadow="md" p={32}>
+          <Paper withBorder shadow="md" p={32} radius="xl">
             <form onSubmit={handleSubmit}>
               <Stack gap="md">
                 <Stack gap={4}>
@@ -175,12 +177,22 @@ export function LoginPage() {
                   </Text>
                 </Stack>
                 {expired && !error && (
-                  <Alert color="yellow" variant="light" icon={<IconClockExclamation size={18} />}>
+                  <Alert
+                    color="yellow"
+                    variant="light"
+                    styles={ALERT_STYLES}
+                    icon={<IconClockExclamation size={18} />}
+                  >
                     로그인이 만료되었습니다. 다시 로그인하세요.
                   </Alert>
                 )}
                 {error && (
-                  <Alert color="red" variant="light" icon={<IconAlertCircle size={18} />}>
+                  <Alert
+                    color="red"
+                    variant="light"
+                    styles={ALERT_STYLES}
+                    icon={<IconAlertCircle size={18} />}
+                  >
                     {error}
                   </Alert>
                 )}
@@ -240,7 +252,13 @@ export function LoginPage() {
 }
 
 // 로그인 화면은 기존 모습을 유지한다: 테마 글자 크기(md 14)가 입력창·라벨에 번지지 않게 16px로 명시한다.
-const LOGIN_FIELD_STYLES = { input: { fontSize: 16 }, label: { fontSize: 16 } };
+const LOGIN_FIELD_STYLES = {
+  input: { fontSize: 16 },
+  label: { fontSize: 16 },
+  error: { fontSize: 14 },
+  description: { fontSize: 14 },
+};
+const ALERT_STYLES = { message: { fontSize: 14 }, title: { fontSize: 14 } };
 
 // 왼쪽 소개 패널의 기능 소개(FR-01·02, FR-04~06, FR-07).
 const FEATURES = [
