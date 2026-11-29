@@ -42,6 +42,10 @@ npm run preview -w apps/shell             # 빌드 결과로 실행 (각 앱 bui
 
 - UI는 Mantine 8.3(`@mantine/core`·`hooks`·`modals`·`notifications`), 아이콘은 `@tabler/icons-react`, 글꼴은 `pretendard`(shell에서 로드)를 쓴다. Mantine 9는 React 19.2가 필요해 React 19 전환 때 함께 올린다.
 - 색은 테마 토큰이나 `light-dark()`만 쓴다(다크 모드 대응). 테마는 `apps/shell/src/theme.ts` 한 곳.
+- 화면 디자인 규칙(`docs/design/UI-polish.md` 2장, 시안 `docs/design/mockups/ui-polish.html`):
+  - 페이지는 `Container size="lg" py="md"`(shell `AppShell padding="md"`와 합쳐 바깥 여백 32px). 간격은 8px 체계(섹션 사이 32, 카드 안 24, 요소 16)만.
+  - 카드는 테마 기본값(테두리·그림자·모서리 12px·안쪽 24px)을 그대로 쓴다. 표는 카드 안에 두고 `@eduhub/ui`의 `dataTableProps`와 열 프리셋 `col.text/num/date/status/check/action`을 쓴다(머리글 정렬 = 칸 정렬, 빈 칸은 "–").
+  - 페이지 주요 버튼은 하나만 filled, 표 안 버튼은 `size="xs"`.
 
 ## 테스트 작성
 
