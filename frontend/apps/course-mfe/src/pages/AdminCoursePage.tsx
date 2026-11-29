@@ -226,7 +226,7 @@ export function AdminCoursePage() {
             {sessions.length === 0 ? (
               <EmptyState icon={<IconCalendarOff size={28} />} title="등록된 회차가 없습니다." />
             ) : (
-              <Table.ScrollContainer minWidth={720}>
+              <Table.ScrollContainer minWidth={880}>
                 <Table {...dataTableProps} aria-label="회차 관리 목록">
                   <Table.Thead>
                     <Table.Tr>
