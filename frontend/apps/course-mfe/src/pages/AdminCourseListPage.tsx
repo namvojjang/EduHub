@@ -24,7 +24,7 @@ import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getErrorMessage } from '@eduhub/http';
 import { CourseFormDialog } from '../components/CourseFormDialog';
-import { col, dataTableProps, EmptyState } from '@eduhub/ui';
+import { col, dataTableProps, EmptyState, tableLinkProps } from '@eduhub/ui';
 import { PageHeader } from '../components/PageHeader';
 import { categoryColor } from '../constants/categories';
 import { COURSE_STATUS_COLOR, COURSE_STATUS_LABEL } from '../constants/statusLabels';
@@ -176,7 +176,11 @@ export function AdminCourseListPage() {
                     <Table.Td {...col.text}>
                       {/* 과정 이름이 상세(회차·명단) 링크다. id가 없으면 이동할 곳이 없어 글자만 보인다. */}
                       {course.id != null ? (
-                        <Anchor component={Link} to={`/admin/courses/${course.id}`} fw={500}>
+                        <Anchor
+                          component={Link}
+                          to={`/admin/courses/${course.id}`}
+                          {...tableLinkProps}
+                        >
                           {course.title}
                         </Anchor>
                       ) : (

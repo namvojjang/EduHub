@@ -58,7 +58,7 @@ function selectableId(entry: RosterEntry, sessionCompleted: boolean): number | n
 function personLabel(roster: RosterResponse | null, employeeId?: number): string {
   const entry = roster?.confirmed?.find((e) => e.employeeId === employeeId);
   if (!entry) return `사원 #${employeeId ?? '?'}`;
-  return `${entry.name ?? '(알 수 없음)'}(${entry.employeeNo ?? '-'})`;
+  return `${entry.name ?? '(알 수 없음)'}(${entry.employeeNo ?? '–'})`;
 }
 
 // 관리자 회차 명단 (FR-08): 확정자·대기자 조회, 교육 완료, 수료·미수료 기록 (D-05, D-01).
@@ -251,11 +251,11 @@ export function RosterPage() {
               명단
             </Text>
           </Breadcrumbs>
-          <Title order={2} fz={28} fw={700}>
-            명단·수료
-          </Title>
+          <Title order={2}>명단·수료</Title>
           {data && (
             <Group gap="xs">
+              {/* 어느 과정의 명단인지 보이게 과정명을 앞에 굵게 */}
+              <Text fw={600}>{courseLabel}</Text>
               <Text c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
                 {`${formatDateTime(data.sessionStartAt)} · 정원 ${data.capacity ?? '-'}명`}
               </Text>
@@ -333,9 +333,7 @@ export function RosterPage() {
             <Card withBorder radius="lg" shadow="xs" padding={0}>
               <Group justify="space-between" p="lg" pb="md">
                 <Group gap="xs" align="baseline">
-                  <Title order={3} fz={20} fw={700}>
-                    확정자
-                  </Title>
+                  <Title order={3}>확정자</Title>
                   <Text fz="sm" c="dimmed">
                     {selectedIds.length > 0
                       ? `${confirmed.length}명 · ${selectedIds.length}명 선택됨`
@@ -408,9 +406,7 @@ export function RosterPage() {
             <Card withBorder radius="lg" shadow="xs" padding={0}>
               <Group justify="space-between" p="lg" pb="md">
                 <Group gap="xs" align="baseline">
-                  <Title order={3} fz={20} fw={700}>
-                    대기자
-                  </Title>
+                  <Title order={3}>대기자</Title>
                   <Text fz="sm" c="dimmed">
                     {`${waiting.length}명`}
                   </Text>
@@ -474,7 +470,7 @@ function ConfirmedRow({ entry, selectable, checked, onToggle }: ConfirmedRowProp
     <Table.Tr>
       <Table.Td {...col.check}>
         <Checkbox
-          aria-label={`${entry.name ? `${entry.name}(${entry.employeeNo ?? '-'})` : (entry.employeeNo ?? '(알 수 없음)')} 선택`}
+          aria-label={`${entry.name ? `${entry.name}(${entry.employeeNo ?? '–'})` : (entry.employeeNo ?? '(알 수 없음)')} 선택`}
           checked={checked}
           disabled={!selectable}
           onChange={(e) => onToggle(e.currentTarget.checked)}

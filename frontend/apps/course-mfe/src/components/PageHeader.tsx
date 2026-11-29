@@ -43,9 +43,7 @@ export function PageHeader({ breadcrumbs, title, description, meta, actions }: P
       )}
       <Group justify="space-between" align="flex-start" wrap="nowrap">
         <Stack gap="xs">
-          <Title order={2} fz={28} fw={700}>
-            {title}
-          </Title>
+          <Title order={2}>{title}</Title>
           {meta}
           {description && (
             <Text c="dimmed" style={{ whiteSpace: 'pre-line' }}>

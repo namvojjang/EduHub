@@ -19,7 +19,7 @@ import { IconSearchOff } from '@tabler/icons-react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CourseCard } from '../components/CourseCard';
-import { col, dataTableProps, EmptyState } from '@eduhub/ui';
+import { col, dataTableProps, EmptyState, tableLinkProps } from '@eduhub/ui';
 import { PageHeader } from '../components/PageHeader';
 import { CATEGORIES, categoryColor } from '../constants/categories';
 import { useCourses } from '../hooks/useCourses';
@@ -212,7 +212,7 @@ function CourseListView({ keyword, view, onViewChange }: CourseListViewProps) {
                             <Anchor
                               component={Link}
                               to={`/courses/${id}`}
-                              fw={500}
+                              {...tableLinkProps}
                               onClick={(e) => e.stopPropagation()}
                             >
                               {course.title}

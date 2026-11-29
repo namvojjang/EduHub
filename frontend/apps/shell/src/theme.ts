@@ -14,8 +14,9 @@ export const theme = createTheme({
     fontFamily: FONT_FAMILY,
     fontWeight: '700',
     sizes: {
-      h1: { fontSize: '28px', lineHeight: '1.3' },
-      h2: { fontSize: '20px', lineHeight: '1.4' },
+      // 실제 마크업 기준: 페이지 제목은 <Title order={2}> 28/700, 섹션 제목은 <Title order={3}> 20/700
+      h2: { fontSize: '28px', lineHeight: '1.3' },
+      h3: { fontSize: '20px', lineHeight: '1.4' },
     },
   },
   components: {
@@ -23,9 +24,9 @@ export const theme = createTheme({
     // 카드: 흰 면(다크 dark.7) + 1px 테두리 + 옅은 그림자, 모서리 12px, 안쪽 24px
     Card: { defaultProps: { withBorder: true, radius: 'lg', shadow: 'xs', padding: 'lg' } },
     Paper: { defaultProps: { radius: 'lg' } },
-    // 시안 버튼 높이 36px = Mantine md (Mantine sm은 30px)
-    Button: { defaultProps: { size: 'md', radius: 'md' } },
-    Badge: { defaultProps: { radius: 'xl' }, styles: { root: { fontWeight: 600 } } },
+    // 버튼 기본 크기는 Mantine sm = 36px(8.3의 --button-height-sm: 2.25rem, 시안 높이). 표 안은 size="xs"
+    Button: { defaultProps: { radius: 'md' } },
+    Badge: { styles: { root: { fontWeight: 600 } } },
     // 왼쪽 메뉴 항목: 높이 40px, 14px
     NavLink: {
       styles: {

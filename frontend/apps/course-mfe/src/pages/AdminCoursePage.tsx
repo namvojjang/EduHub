@@ -201,12 +201,12 @@ export function AdminCoursePage() {
           {/* 시안 ②: 회차 섹션 = 카드 안에 머리("회차 n개" + 회차 추가)와 표 */}
           <Card withBorder radius="lg" shadow="xs" padding={0}>
             <Group justify="space-between" p="lg" pb="md">
-              <Title order={3} fz={20} fw={700}>
-                회차
-                <Text span fz="sm" fw={400} c="dimmed" ml="xs">
+              <Group gap="xs" align="baseline">
+                <Title order={3}>회차</Title>
+                <Text fz="sm" c="dimmed">
                   {`${sessions.length}개`}
                 </Text>
-              </Title>
+              </Group>
               {/* 종료된 과정에는 회차를 추가할 수 없다 (D-02). */}
               <Group gap="sm">
                 {!isOpen && (

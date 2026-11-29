@@ -20,7 +20,7 @@ import axios from 'axios';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getErrorMessage } from '@eduhub/http';
-import { col, dataTableProps, EmptyState, formatDateTime } from '@eduhub/ui';
+import { col, dataTableProps, EmptyState, formatDateTime, tableLinkProps } from '@eduhub/ui';
 import {
   ENROLLMENT_STATUS_COLOR,
   ENROLLMENT_STATUS_LABEL,
@@ -116,9 +116,7 @@ export function MyEnrollmentsPage() {
     <Container size="lg" py="md">
       <Stack gap="md">
         <Stack gap="xs" mb="md">
-          <Title order={2} fz={28} fw={700}>
-            내 신청 내역
-          </Title>
+          <Title order={2}>내 신청 내역</Title>
           <Text c="dimmed">
             신청한 회차의 상태를 확인하고, 확정·대기 신청은 취소할 수 있습니다.
           </Text>
@@ -175,7 +173,7 @@ export function MyEnrollmentsPage() {
                   {rows.map((e, index) => (
                     <Table.Tr key={e.enrollmentId ?? index}>
                       <Table.Td {...col.text}>
-                        <Anchor component={Link} to={`/courses/${e.courseId}`} fw={500}>
+                        <Anchor component={Link} to={`/courses/${e.courseId}`} {...tableLinkProps}>
                           {e.courseTitle}
                         </Anchor>
                       </Table.Td>

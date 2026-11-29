@@ -68,7 +68,12 @@ export function SessionCard({
           <Progress value={filled} color={color} size="sm" aria-label="신청 현황" />
         </Stack>
 
-        <Flex gap="sm" wrap="wrap" align="center" justify={{ base: 'flex-start', sm: 'flex-end' }}>
+        <Flex
+          gap="sm"
+          wrap="wrap"
+          align="flex-start"
+          justify={{ base: 'flex-start', sm: 'flex-end' }}
+        >
           {nearlyFull && (
             <Badge variant="light" color="orange">
               마감 임박

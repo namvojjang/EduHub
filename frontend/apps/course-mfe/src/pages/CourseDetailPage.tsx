@@ -113,7 +113,7 @@ export function CourseDetailPage({ renderSessionAction }: CourseDetailPageProps)
 
       {data && (
         <>
-          <Title order={3} fz={20} fw={700} mb="md">
+          <Title order={3} mb="md">
             회차
           </Title>
           {sessions.length === 0 ? (
