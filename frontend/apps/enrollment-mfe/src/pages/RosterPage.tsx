@@ -3,12 +3,13 @@ import {
   Alert,
   Anchor,
   Badge,
+  Breadcrumbs,
   Button,
+  Card,
   Checkbox,
   Container,
   Group,
   List,
-  Paper,
   Skeleton,
   Stack,
   Table,
@@ -21,7 +22,7 @@ import { IconSearchOff } from '@tabler/icons-react';
 import axios from 'axios';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { EmptyState, formatDateTime } from '@eduhub/ui';
+import { col, dataTableProps, EmptyState, formatDateTime } from '@eduhub/ui';
 import { ENROLLMENT_STATUS_COLOR, ENROLLMENT_STATUS_LABEL } from '../constants/enrollmentLabels';
 import {
   SESSION_STATUS_COLOR,
@@ -57,7 +58,7 @@ function selectableId(entry: RosterEntry, sessionCompleted: boolean): number | n
 function personLabel(roster: RosterResponse | null, employeeId?: number): string {
   const entry = roster?.confirmed?.find((e) => e.employeeId === employeeId);
   if (!entry) return `사원 #${employeeId ?? '?'}`;
-  return `${entry.name ?? '(알 수 없음)'}(${entry.employeeNo ?? '-'})`;
+  return `${entry.name ?? '(알 수 없음)'}(${entry.employeeNo ?? '–'})`;
 }
 
 // 관리자 회차 명단 (FR-08): 확정자·대기자 조회, 교육 완료, 수료·미수료 기록 (D-05, D-01).
@@ -230,12 +231,42 @@ export function RosterPage() {
     });
   };
 
+  const courseLabel = data?.courseTitle ?? '과정';
+
   return (
-    <Container size="lg" p={0}>
-      <Stack gap="md">
-        <Anchor component={Link} to={backTo} size="sm">
-          ← 과정 관리로
-        </Anchor>
+    <Container size="lg" py="md">
+      <Stack gap="xl">
+        {/* 페이지 머리(설계 2-2, 시안 ③): 경로 → 제목 → 메타 한 줄 */}
+        <Stack gap="xs">
+          <Breadcrumbs>
+            <Anchor component={Link} to="/admin/courses" size="sm">
+              과정 관리
+            </Anchor>
+            {data && (
+              <Anchor component={Link} to={backTo} size="sm">
+                {courseLabel}
+              </Anchor>
+            )}
+            <Text size="sm" c="dimmed" aria-current="page">
+              명단
+            </Text>
+          </Breadcrumbs>
+          <Title order={2}>명단·수료</Title>
+          {data && (
+            <Group gap="xs">
+              {/* 어느 과정의 명단인지 보이게 과정명을 앞에 굵게 */}
+              <Text fw={600}>{courseLabel}</Text>
+              <Text c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                {`${formatDateTime(data.sessionStartAt)} · 정원 ${data.capacity ?? '-'}명`}
+              </Text>
+              {data.sessionStatus && (
+                <Badge variant="light" color={SESSION_STATUS_COLOR[data.sessionStatus] ?? 'gray'}>
+                  {SESSION_STATUS_LABEL[data.sessionStatus] ?? data.sessionStatus}
+                </Badge>
+              )}
+            </Group>
+          )}
+        </Stack>
 
         {notice && (
           <Alert color={notice.color} withCloseButton onClose={() => setNotice(null)}>
@@ -252,8 +283,8 @@ export function RosterPage() {
 
         {validId && loading && !data && error === null && (
           <Stack role="status" aria-label="불러오는 중" aria-busy="true">
-            <Skeleton height={60} />
-            <Skeleton height={200} />
+            <Skeleton height={60} radius="lg" />
+            <Skeleton height={200} radius="lg" />
           </Stack>
         )}
 
@@ -282,20 +313,6 @@ export function RosterPage() {
 
         {data && (
           <>
-            <Group justify="space-between" align="flex-start">
-              <Stack gap={4}>
-                <Title order={2}>{`${data.courseTitle ?? '과정'} 명단`}</Title>
-                <Text c="dimmed" size="sm">
-                  {`${formatDateTime(data.sessionStartAt)} · 정원 ${data.capacity ?? '-'}명`}
-                </Text>
-              </Stack>
-              {data.sessionStatus && (
-                <Badge variant="light" color={SESSION_STATUS_COLOR[data.sessionStatus] ?? 'gray'}>
-                  {SESSION_STATUS_LABEL[data.sessionStatus] ?? data.sessionStatus}
-                </Badge>
-              )}
-            </Group>
-
             {!sessionCompleted && (
               <Alert color="blue">
                 <Group justify="space-between" wrap="nowrap">
@@ -313,36 +330,42 @@ export function RosterPage() {
               </Alert>
             )}
 
-            <Group justify="space-between">
-              <Title order={3}>확정자</Title>
-              <Group gap="xs">
-                <Button
-                  size="xs"
-                  disabled={!sessionCompleted || selectedIds.length === 0 || busy}
-                  onClick={() => confirmRecord('COMPLETED')}
-                >
-                  {`선택한 ${selectedIds.length}명 수료 처리`}
-                </Button>
-                <Button
-                  size="xs"
-                  color="orange"
-                  variant="light"
-                  disabled={!sessionCompleted || selectedIds.length === 0 || busy}
-                  onClick={() => confirmRecord('NOT_COMPLETED')}
-                >
-                  {`선택한 ${selectedIds.length}명 미수료 처리`}
-                </Button>
+            <Card withBorder radius="lg" shadow="xs" padding={0}>
+              <Group justify="space-between" p="lg" pb="md">
+                <Group gap="xs" align="baseline">
+                  <Title order={3}>확정자</Title>
+                  <Text fz="sm" c="dimmed">
+                    {selectedIds.length > 0
+                      ? `${confirmed.length}명 · ${selectedIds.length}명 선택됨`
+                      : `${confirmed.length}명`}
+                  </Text>
+                </Group>
+                {/* 처리 버튼은 이 섹션 머리 오른쪽: 미수료(light red) → 수료(filled, 주요 동작) */}
+                <Group gap="xs">
+                  <Button
+                    color="red"
+                    variant="light"
+                    disabled={!sessionCompleted || selectedIds.length === 0 || busy}
+                    onClick={() => confirmRecord('NOT_COMPLETED')}
+                  >
+                    {`선택한 ${selectedIds.length}명 미수료 처리`}
+                  </Button>
+                  <Button
+                    disabled={!sessionCompleted || selectedIds.length === 0 || busy}
+                    onClick={() => confirmRecord('COMPLETED')}
+                  >
+                    {`선택한 ${selectedIds.length}명 수료 처리`}
+                  </Button>
+                </Group>
               </Group>
-            </Group>
-            {confirmed.length === 0 ? (
-              <EmptyState title="확정된 신청자가 없습니다." />
-            ) : (
-              <Paper withBorder>
-                <Table.ScrollContainer minWidth={600}>
-                  <Table verticalSpacing="sm" aria-label="확정자 명단">
+              {confirmed.length === 0 ? (
+                <EmptyState title="확정된 신청자가 없습니다." />
+              ) : (
+                <Table.ScrollContainer minWidth={640}>
+                  <Table {...dataTableProps} aria-label="확정자 명단">
                     <Table.Thead>
                       <Table.Tr>
-                        <Table.Th w={40}>
+                        <Table.Th {...col.check}>
                           <Checkbox
                             aria-label="전체 선택"
                             checked={allSelected}
@@ -351,10 +374,14 @@ export function RosterPage() {
                             onChange={(e) => toggleAll(e.currentTarget.checked)}
                           />
                         </Table.Th>
-                        <Table.Th>이름</Table.Th>
-                        <Table.Th>사번</Table.Th>
-                        <Table.Th>상태</Table.Th>
-                        <Table.Th>확정일</Table.Th>
+                        <Table.Th {...col.text}>이름</Table.Th>
+                        <Table.Th {...col.text} w={120}>
+                          사번
+                        </Table.Th>
+                        <Table.Th {...col.status} w={200}>
+                          상태
+                        </Table.Th>
+                        <Table.Th {...col.date}>확정일</Table.Th>
                       </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
@@ -373,42 +400,56 @@ export function RosterPage() {
                     </Table.Tbody>
                   </Table>
                 </Table.ScrollContainer>
-              </Paper>
-            )}
+              )}
+            </Card>
 
-            <Title order={3}>대기자</Title>
-            {waiting.length === 0 ? (
-              <EmptyState title="대기자가 없습니다." />
-            ) : (
-              <Paper withBorder>
+            <Card withBorder radius="lg" shadow="xs" padding={0}>
+              <Group justify="space-between" p="lg" pb="md">
+                <Group gap="xs" align="baseline">
+                  <Title order={3}>대기자</Title>
+                  <Text fz="sm" c="dimmed">
+                    {`${waiting.length}명`}
+                  </Text>
+                </Group>
+              </Group>
+              {waiting.length === 0 ? (
+                <EmptyState title="대기자가 없습니다." />
+              ) : (
                 <Table.ScrollContainer minWidth={560}>
-                  <Table verticalSpacing="sm" aria-label="대기자 명단">
+                  <Table {...dataTableProps} aria-label="대기자 명단">
                     <Table.Thead>
                       <Table.Tr>
-                        <Table.Th>순번</Table.Th>
-                        <Table.Th>이름</Table.Th>
-                        <Table.Th>사번</Table.Th>
-                        <Table.Th>신청일</Table.Th>
+                        {/* 값이 숫자가 아니라 "대기 N번" 문자열이라 col.num이 아닌 col.text */}
+                        <Table.Th {...col.text} w={120}>
+                          순번
+                        </Table.Th>
+                        <Table.Th {...col.text}>이름</Table.Th>
+                        <Table.Th {...col.text} w={120}>
+                          사번
+                        </Table.Th>
+                        <Table.Th {...col.date}>신청일</Table.Th>
                       </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
                       {waiting.map((entry, index) => (
                         <Table.Tr key={entry.enrollmentId ?? index}>
-                          <Table.Td>
+                          <Table.Td {...col.text} w={120}>
                             {typeof entry.waitingNumber === 'number'
                               ? `대기 ${entry.waitingNumber}번`
                               : '대기'}
                           </Table.Td>
-                          <Table.Td>{entry.name ?? '(알 수 없음)'}</Table.Td>
-                          <Table.Td>{entry.employeeNo ?? '-'}</Table.Td>
-                          <Table.Td>{formatDateTime(entry.appliedAt)}</Table.Td>
+                          <Table.Td {...col.text}>{entry.name ?? '(알 수 없음)'}</Table.Td>
+                          <Table.Td {...col.text} w={120}>
+                            {entry.employeeNo ?? '–'}
+                          </Table.Td>
+                          <Table.Td {...col.date}>{formatDateTime(entry.appliedAt)}</Table.Td>
                         </Table.Tr>
                       ))}
                     </Table.Tbody>
                   </Table>
                 </Table.ScrollContainer>
-              </Paper>
-            )}
+              )}
+            </Card>
           </>
         )}
       </Stack>
@@ -427,18 +468,20 @@ function ConfirmedRow({ entry, selectable, checked, onToggle }: ConfirmedRowProp
   const status = entry.status ?? '';
   return (
     <Table.Tr>
-      <Table.Td>
+      <Table.Td {...col.check}>
         <Checkbox
-          aria-label={`${entry.name ? `${entry.name}(${entry.employeeNo ?? '-'})` : (entry.employeeNo ?? '(알 수 없음)')} 선택`}
+          aria-label={`${entry.name ? `${entry.name}(${entry.employeeNo ?? '–'})` : (entry.employeeNo ?? '(알 수 없음)')} 선택`}
           checked={checked}
           disabled={!selectable}
           onChange={(e) => onToggle(e.currentTarget.checked)}
         />
       </Table.Td>
-      <Table.Td>{entry.name ?? '(알 수 없음)'}</Table.Td>
-      <Table.Td>{entry.employeeNo ?? '-'}</Table.Td>
-      <Table.Td>
-        <Group gap="xs" wrap="nowrap">
+      <Table.Td {...col.text}>{entry.name ?? '(알 수 없음)'}</Table.Td>
+      <Table.Td {...col.text} w={120}>
+        {entry.employeeNo ?? '–'}
+      </Table.Td>
+      <Table.Td {...col.status} w={200}>
+        <Group gap="xs" wrap="nowrap" justify="center">
           <Badge color={ENROLLMENT_STATUS_COLOR[status] ?? 'gray'}>
             {ENROLLMENT_STATUS_LABEL[status] ?? (status || '-')}
           </Badge>
@@ -449,7 +492,7 @@ function ConfirmedRow({ entry, selectable, checked, onToggle }: ConfirmedRowProp
           )}
         </Group>
       </Table.Td>
-      <Table.Td>{formatDateTime(entry.confirmedAt)}</Table.Td>
+      <Table.Td {...col.date}>{formatDateTime(entry.confirmedAt)}</Table.Td>
     </Table.Tr>
   );
 }

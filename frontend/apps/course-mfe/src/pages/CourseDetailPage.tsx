@@ -18,6 +18,7 @@ import { IconCalendarOff, IconSearchOff } from '@tabler/icons-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { PageHeader } from '../components/PageHeader';
 import { SessionCard } from '../components/SessionCard';
 import { categoryColor } from '../constants/categories';
 import { COURSE_STATUS_COLOR, COURSE_STATUS_LABEL } from '../constants/statusLabels';
@@ -54,15 +55,35 @@ export function CourseDetailPage({ renderSessionAction }: CourseDetailPageProps)
   const color = categoryColor(data?.category);
 
   return (
-    <Container size="lg" p={0}>
-      <Breadcrumbs mb="md">
-        <Anchor component={Link} to="/" size="sm">
-          교육과정
-        </Anchor>
-        <Text size="sm" c="dimmed" aria-current="page">
-          {data?.title ?? '과정 상세'}
-        </Text>
-      </Breadcrumbs>
+    <Container size="lg" py="md">
+      {data ? (
+        <PageHeader
+          breadcrumbs={[{ label: '교육과정', to: '/' }, { label: data.title ?? '과정 상세' }]}
+          title={data.title ?? '과정 상세'}
+          meta={
+            <Group gap="xs">
+              <Badge variant="light" color={color}>
+                {data.category}
+              </Badge>
+              {data.status && (
+                <Badge variant="light" color={COURSE_STATUS_COLOR[data.status] ?? 'gray'}>
+                  {COURSE_STATUS_LABEL[data.status] ?? data.status}
+                </Badge>
+              )}
+            </Group>
+          }
+          description={data.description}
+        />
+      ) : (
+        <Breadcrumbs mb="xl">
+          <Anchor component={Link} to="/" size="sm">
+            교육과정
+          </Anchor>
+          <Text size="sm" c="dimmed" aria-current="page">
+            과정 상세
+          </Text>
+        </Breadcrumbs>
+      )}
 
       {loading && !data && (
         <Stack role="status" aria-label="불러오는 중" aria-busy="true" gap="md">
@@ -92,33 +113,11 @@ export function CourseDetailPage({ renderSessionAction }: CourseDetailPageProps)
 
       {data && (
         <>
-          <Card withBorder padding="lg" mb="lg">
-            <Card.Section h={6} bg={`${color}.6`} />
-            <Stack gap="sm" mt="md">
-              <Group gap="xs">
-                <Badge variant="light" color={color}>
-                  {data.category}
-                </Badge>
-                {data.status && (
-                  <Badge variant="light" color={COURSE_STATUS_COLOR[data.status] ?? 'gray'}>
-                    {COURSE_STATUS_LABEL[data.status] ?? data.status}
-                  </Badge>
-                )}
-              </Group>
-              <Title order={2}>{data.title}</Title>
-              {data.description && (
-                <Text c="dimmed" style={{ whiteSpace: 'pre-line' }}>
-                  {data.description}
-                </Text>
-              )}
-            </Stack>
-          </Card>
-
-          <Title order={3} mb="sm">
+          <Title order={3} mb="md">
             회차
           </Title>
           {sessions.length === 0 ? (
-            <Card withBorder>
+            <Card withBorder radius="lg" shadow="xs">
               <EmptyState icon={<IconCalendarOff size={28} />} title="등록된 회차가 없습니다." />
             </Card>
           ) : (
@@ -131,12 +130,10 @@ export function CourseDetailPage({ renderSessionAction }: CourseDetailPageProps)
                     capacity={session.capacity}
                     remainingSeats={session.remainingSeats}
                     status={session.status}
-                    action={
-                      renderSessionAction?.(session, {
-                        disabledReason: disabledReason(data.status, session.status),
-                        onChanged: () => setReloadKey((k) => k + 1),
-                      })
-                    }
+                    action={renderSessionAction?.(session, {
+                      disabledReason: disabledReason(data.status, session.status),
+                      onChanged: () => setReloadKey((k) => k + 1),
+                    })}
                   />
                 </div>
               ))}

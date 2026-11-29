@@ -60,12 +60,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <AppShell
-      header={{ height: 60 }}
-      navbar={{ width: 220, breakpoint: 'sm', collapsed: { mobile: !opened } }}
-      padding="md"
+      header={{ height: 64 }}
+      navbar={{ width: 240, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+      padding="md" // 본문 바깥 여백 = AppShell 16 + Container 좌우·상하 16 = 32px(설계 2-0). 페이지 Container py="md"와 합쳐 32
     >
       <AppShell.Header>
-        <Group h="100%" px="md" wrap="nowrap" justify="space-between">
+        <Group h="100%" px="lg" wrap="nowrap" justify="space-between" gap="md">
           <Group wrap="nowrap" gap="sm">
             <Burger
               opened={opened}
@@ -148,8 +148,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar p="md" id={NAVBAR_ID}>
-        <Text size="xs" fw={700} c="dimmed" mb="xs">
+      <AppShell.Navbar p="md" id={NAVBAR_ID} style={{ gap: 4 }}>
+        <Text size="xs" fw={700} c="dimmed" mb="xs" px="sm">
           학습
         </Text>
         <NavLink
@@ -170,7 +170,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         />
         {isAdmin && (
           <>
-            <Text size="xs" fw={700} c="dimmed" mt="lg" mb="xs">
+            <Text size="xs" fw={700} c="dimmed" mt="lg" mb="xs" px="sm">
               관리
             </Text>
             <NavLink
