@@ -114,7 +114,7 @@ export function LoginPage() {
       >
         <Stack gap="xl" maw={440}>
           <Stack gap="xs">
-            <Text size="sm" fw={600} tt="uppercase" opacity={0.8}>
+            <Text fz={14} fw={600} tt="uppercase" opacity={0.8}>
               사내 교육 플랫폼
             </Text>
             <Title order={1} size={36} lh={1.25}>
@@ -122,7 +122,7 @@ export function LoginPage() {
               <br />
               신청까지 한 곳에서
             </Title>
-            <Text size="md" opacity={0.85}>
+            <Text fz={16} opacity={0.85}>
               임직원 교육과정을 조회하고 수강을 신청하세요. 정원이 차면 대기 순번을 알려 드립니다.
             </Text>
           </Stack>
@@ -134,7 +134,7 @@ export function LoginPage() {
                 </ThemeIcon>
                 <div>
                   <Text fw={600}>{title}</Text>
-                  <Text size="sm" opacity={0.8}>
+                  <Text fz={14} opacity={0.8}>
                     {description}
                   </Text>
                 </div>
@@ -154,7 +154,7 @@ export function LoginPage() {
               gradient={{ from: 'indigo', to: 'cyan' }}
               autoContrast
             >
-              <Text fw={800} size="lg">
+              <Text fw={800} fz={18}>
                 E
               </Text>
             </ThemeIcon>
@@ -170,7 +170,7 @@ export function LoginPage() {
                   <Title order={2} size="h3">
                     로그인
                   </Title>
-                  <Text size="sm" c="dimmed">
+                  <Text fz={14} c="dimmed">
                     사번과 비밀번호를 입력하세요.
                   </Text>
                 </Stack>
@@ -189,6 +189,7 @@ export function LoginPage() {
                   placeholder="예: E1001"
                   required
                   size="md"
+                  styles={LOGIN_FIELD_STYLES}
                   autoComplete="username"
                   leftSection={<IconId size={18} />}
                   value={employeeNo}
@@ -198,6 +199,7 @@ export function LoginPage() {
                   label="비밀번호"
                   required
                   size="md"
+                  styles={LOGIN_FIELD_STYLES}
                   autoComplete="current-password"
                   leftSection={<IconLock size={18} />}
                   value={password}
@@ -206,6 +208,7 @@ export function LoginPage() {
                 <Button
                   type="submit"
                   size="md"
+                  fz={16}
                   mt="xs"
                   fullWidth
                   loading={submitting}
@@ -235,6 +238,9 @@ export function LoginPage() {
     </Box>
   );
 }
+
+// 로그인 화면은 기존 모습을 유지한다: 테마 글자 크기(md 14)가 입력창·라벨에 번지지 않게 16px로 명시한다.
+const LOGIN_FIELD_STYLES = { input: { fontSize: 16 }, label: { fontSize: 16 } };
 
 // 왼쪽 소개 패널의 기능 소개(FR-01·02, FR-04~06, FR-07).
 const FEATURES = [
