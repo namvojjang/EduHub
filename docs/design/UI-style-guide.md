@@ -1,6 +1,7 @@
 # EduHub UI 스타일 가이드 (디자인 토큰 · 컴포넌트 규칙)
 
-- 상태: 초안 (2026-11-27). 시안: `docs/design/eduhub-ui.figcraft` (페이지: Tokens, Components, Screens)
+- 상태: 초안 (2026-11-30). 시안: `docs/design/eduhub-ui.figcraft` (페이지: Tokens, Components, Screens), 화면 PNG: `docs/design/ui-shots/`, 토큰 CSS(FigCraft 변수 내보내기): `docs/design/eduhub-tokens.css`
+- 시안의 값이 이 문서와 다르면 시안(FigCraft 변수)이 기준이다. 값을 바꾸면 둘 다 고친다.
 - 관련: NFR-07(세 앱이 같은 테마), NFR-08(규칙을 사람이 설명할 수 있게), `docs/design/UI-mantine.md` 6절
 - 목적: 아이콘 크기, 컴포넌트 크기, 패딩, 간격이 화면마다 다른 문제를 **토큰 하나와 템플릿 몇 개**로 고정한다. 코드 반영은 별도 구현계획에서 한다.
 
@@ -34,7 +35,10 @@
 | `bg/app` | gray.0 `#F8F9FA` | dark.8 `#1F1F1F` | AppShell 본문 배경 |
 | `bg/surface` | white `#FFFFFF` | dark.7 `#242424` | 카드, 표, 헤더, 내비 |
 | `bg/subtle` | gray.1 `#F1F3F5` | dark.6 `#2E2E2E` | 카드 안 정보 묶음, 표 머리 |
-| `border/default` | gray.3 `#DEE2E6` | dark.4 `#424242` | 카드·표·입력 테두리 |
+| `border/default` | gray.2 `#E9ECEF` | `#3A3A3A` | 카드·표·입력 테두리 (그림자와 함께 쓰므로 한 단계 옅게) |
+| `icon/default` | gray.7 `#495057` | `#C1C2C5` | 기본 아이콘 선 색 |
+| `surface/raised` | white | dark.6 `#2E2E2E` | 커버 위 흰 타일·배지 (다크 모드에서 흰색이 튀지 않게) |
+| `cover/<분류>-a`, `-b` | 분류색 0~1단계 | 분류색 어두운 톤 | 과정 카드 커버 그라데이션 두 끝 (dev·data·lead·common) |
 | `text/primary` | gray.9 `#212529` | dark.0 `#C9C9C9` | 본문, 제목 |
 | `text/secondary` | gray.6 `#868E96` | dark.2 `#828282` | 설명, 메타 정보 |
 | `brand/primary` | indigo.6 `#4C6EF5` | indigo.4 `#748FFC` | 주 버튼, 활성 내비, 링크 |
@@ -88,8 +92,8 @@
 |---|---|---|
 | `radius/sm` | 6 | 배지, 체크박스, 작은 아이콘 타일 |
 | `radius/md` | 8 | 버튼, 입력, 액션 아이콘, 내비 항목 |
-| `radius/lg` | 12 | 카드, 표 컨테이너, Drawer 안 묶음 |
-| `radius/xl` | 16 | 로그인 카드, 히어로 |
+| `radius/lg` | 14 | 카드, 패널(표 컨테이너), 통계 카드 |
+| `radius/xl` | 20 | 로그인 카드, 상세 요약의 커버 타일 |
 | `shadow/none` + `border/default` 1px | — | 기본 카드 (그림자 대신 테두리) |
 | `shadow/sm` | 0 1 2 rgba(0,0,0,.05), 0 4 12 rgba(0,0,0,.06) | 마우스를 올린 카드, 드롭다운 |
 
@@ -100,7 +104,9 @@
 | 14 | 배지·메타 정보 앞(장소, 일시) |
 | 16 | 버튼·입력·메뉴 항목·표 액션 안 |
 | 18 | 좌측 내비, 헤더 액션 아이콘(32px 박스) |
-| 20 | 섹션 머리 아이콘 타일(36px, `brand/subtle` 배경) |
+| 20 | 패널 머리 아이콘 타일(36px, `brand/subtle` 배경) |
+| 22 | 통계 카드 아이콘 타일(44px, 의미 색 subtle 배경) |
+| 26 | 과정 카드 커버 타일(52px, `surface/raised`) |
 | 28 | 빈 상태 아이콘 타일(56px, 원형) |
 
 아이콘만 있는 버튼은 `ActionIcon size="lg"`(32px) + 아이콘 18, 반드시 `aria-label`.
@@ -118,7 +124,10 @@
 | **PageHeader** | 브레드크럼(caption, 링크는 brand) → 8 → 제목(display) → 4 → 설명(body, secondary). 오른쪽 동작 버튼은 제목 줄 기준 아래 정렬. **모든 화면 필수**(상세도 사용, 히어로는 PageHeader 아래 카드) |
 | **Button** | 기본 크기 `sm`(높이 36, 좌우 16), 아이콘 16 + 간격 8. 표·카드 안 보조 동작만 `xs`(높이 30). 한 영역에 `filled`는 하나. 보조는 `default`, 위험은 `light red` |
 | **Badge** | `size="sm"`(높이 22), `variant="light"`, `radius="sm"`, 글자 caption. 아이콘을 넣으면 14 |
-| **Card** | `withBorder`, `radius="lg"`, 안쪽 여백 20, 안 요소 간격 12. 위쪽 색 띠는 없애고 분류는 아이콘 타일(36, 분류 색 light)로 |
+| **Card/Course** | `withBorder` + 그림자 2겹(0 1 2 4%, 0 6 16 5%), `radius="lg"`(14). 위 커버 92px(분류별 `cover/*` 그라데이션, 왼쪽 위 분류 배지, 오른쪽 위 52px 아이콘 타일) → 본문(여백 16/20/18/20, 간격 12): 제목 17/700 최대 2줄 → 메타(달력·사람 아이콘 14 + 13px) → 구분선 → 아래 줄(가장 빠른 일정 + `자세히` light-xs) |
+| **Card/Stat** | 여백 20, 44px 아이콘 타일(의미 색 subtle) + 라벨 13 + 값 26/700 tnum + 단위. 한 줄에 4개, 폭 균등 |
+| **Panel** | 카드와 같은 외곽. 머리(여백 16/20, 아래 테두리): 36px 아이콘 타일 + 제목 16/700 + 보조 13 + 오른쪽 링크. 본문은 여백 0, 리스트 아이템·표 행이 직접 들어간다 |
+| **ListItem** | 여백 14/16(좁은 패널) 또는 16/20(넓은 패널), 아래 테두리. 왼쪽 날짜 타일(52×56, `brand/subtle`, 월 11 + 일 20/700) → 제목 15/600 한 줄 말줄임 + 메타(시계·장소 14) → 오른쪽 상태 배지 → 동작 |
 | **Section** | 제목(heading) + 오른쪽 동작, 아래 16 뒤 내용. 섹션 카드 안 표는 카드 여백 0 + 표 셀 여백 12/16 |
 | **Table** | 행 높이 48, 셀 좌우 16, 머리는 caption + `bg/subtle`, 숫자 열 오른쪽 정렬·tnum, 행 동작은 마지막 열 `ActionIcon`(32) |
 | **Stat** | 라벨(caption, secondary) → 4 → 값(title 20/700, tnum). 카드 안 3~4개 가로 배치 |
@@ -127,7 +136,12 @@
 | **Input** | `size="sm"`(높이 36), 라벨 caption 500, 라벨↔입력 6, 필드 사이 16, 왼쪽 아이콘 16 |
 | **Drawer 폼** | 폭 440, 안쪽 여백 24, 필드 사이 16, 아래 버튼 줄 고정(취소 default, 저장 filled) |
 
-## 3. 화면 템플릿 (시안: Screens 페이지)
+## 3. 화면 템플릿 (시안: Screens 페이지, `ui-shots/*.png`)
+
+시안 화면: `01 교육과정(메인)`, `01 다크 모드`, `02 과정 상세`, `03 내 신청 내역`, `04 과정 관리(관리자)`.
+공통 뼈대: 헤더 64(로고 마크 34 + 워드마크, 가운데 검색 420 `bg/subtle`, 오른쪽 테마·알림 ActionIcon + 아바타) · 좌측 내비 248(묶음 라벨, NavItem 40, 맨 아래 안내 카드) · 본문 여백 28/32/32/32, 섹션 간격 24.
+
+**데이터 주의**: 메인 과정 카드의 "회차 n개·남은 자리·가장 빠른 일정", 메인 통계 카드, 관리자 "다음 회차·신청/정원" 열은 지금 목록 API(`CourseSummaryResponse`: id·title·category)에 없다. 목록 API 확장(FR-01·FR-03, NFR-02 N+1 주의) 뒤에 붙이고, 그 전에는 해당 줄을 숨긴다. 통계 카드는 내 신청 내역 API(`MyEnrollmentResponse`)로 계산할 수 있다.
 
 1. **목록형**(과정 목록): PageHeader → 필터 바(칩 + 보기 전환, 한 줄) → 카드 그리드(3열, 간격 16) → 페이지네이션 줄
 2. **상세형**(과정 상세): PageHeader(브레드크럼 교육과정›과정명, 제목=과정명, 배지) → 요약 카드(설명 + Stat 3개: 회차 수, 가장 빠른 일정, 남은 자리 합) → 섹션 "회차"(회차 카드 리스트, 각 카드: 일시 title · 장소 small · 남은 자리 진행 막대 · 오른쪽 동작)
