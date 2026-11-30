@@ -6,6 +6,8 @@ eduhub:
   jwt:
     # 테스트 전용, 운영 비밀 아님.
     secret: test-only-jwt-secret-key-not-for-production-use-0123456789
+  # NFR-06: 테스트에서는 화면 서비스를 끈다. 화면 테스트만 DynamicPropertySource로 켠다.
+  web-root: ""
 
 spring:
   datasource:

@@ -12,7 +12,7 @@
 ```
 
 - 프로필: 기본 프로필 없음. 로컬 `./gradlew bootRun`은 dev를 자동 지정. 운영·배포는 반드시 프로필을 지정한다(지정하지 않으면 기동 실패). IDE에서 `EduHubApplication`을 바로 실행할 때는 Active profiles에 `dev`를 넣는다(없으면 DataSource 오류). `dev`(로컬 PostgreSQL의 `POSTGRES_DB`), `test`(같은 서버의 `POSTGRES_TEST_DB`, 기본 `eduhub_test`). **테스트 DB 이름은 `POSTGRES_DB`와 달라야 한다** — 같으면 `TestDatabaseGuard`(src/test)가 모든 테스트를 시작 전에 실패시킨다(테스트 데이터가 개발 화면에 쌓이는 것을 막음). Docker·Testcontainers는 쓰지 않는다.
-- 화면 서비스(NFR-06): 화면 파일은 jar 밖 `eduhub.web-root`(환경 변수 `EDUHUB_WEB_ROOT`, 기본 `../run/web` = 프로젝트 루트 `run/web`)에서 서비스한다. 빈 값이면 API만. `run/`은 커밋하지 않는다.
+- 화면 서비스(NFR-06): 화면 파일은 jar 밖 `eduhub.web-root`(환경 변수 `EDUHUB_WEB_ROOT`, 기본 `../run/web` = 프로젝트 루트 `run/web`)에서 서비스한다. 빈 값이면 API만(테스트 프로필은 빈 값). `run/`은 커밋하지 않는다. 운영·스테이징은 `EDUHUB_WEB_ROOT`를 지정한다. SPA 경로(`/`, `/login`, `/courses/**`, `/my/**`, `/admin/**`) 밖 주소는 404다(nginx `try_files`와 다름). 화면 파일 공개는 SecurityConfig의 GET 허용 목록이며, 새 화면 경로를 추가하면 `SpaForwardController`와 함께 고친다.
 - 접속 정보는 `POSTGRES_USER`·`POSTGRES_PASSWORD` 등. 루트 `.env`를 `spring.config.import`로 읽는다. 저장소 테스트(`@DataJpaTest`)는 로컬 DB가 떠 있어야 통과한다.
 - 로컬 실행(`bootRun`)에는 `.env`에 `EDUHUB_JWT_SECRET`(32바이트 이상)이 필요하다. 없으면 시작에 실패한다 (NFR-03).
 - Java 8이다. `var`, record, text block을 쓰지 않는다. Spring Boot 2.7이므로 `javax.*` 패키지를 쓴다(`jakarta.*` 아님).

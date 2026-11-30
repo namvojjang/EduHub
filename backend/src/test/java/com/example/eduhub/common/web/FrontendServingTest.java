@@ -1,5 +1,6 @@
 package com.example.eduhub.common.web;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
@@ -9,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.eduhub.auth.SecurityConfig;
 import com.example.eduhub.auth.SecurityErrorHandlers;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,6 +24,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /** 한 주소 배포(NFR-06): 임시 폴더를 화면 폴더로 지정해 캐시 헤더·SPA forward·/api 보호를 확인한다. */
 @WebMvcTest(SpaForwardController.class)
@@ -51,6 +55,15 @@ class FrontendServingTest {
     Path file = webRoot.resolve(relative);
     Files.createDirectories(file.getParent());
     Files.write(file, text.getBytes(StandardCharsets.UTF_8));
+  }
+
+  /** 보호돼야 할 API를 흉내 내는 컨트롤러. 우회되면 200이 나온다. */
+  @RestController
+  static class FakeApiController {
+    @GetMapping({"/api/v1/courses", "/api/v1/me/enrollments"})
+    String secret() {
+      return "secret";
+    }
   }
 
   @Autowired private MockMvc mockMvc;
@@ -120,5 +133,21 @@ class FrontendServingTest {
   @Test
   void apiStillRequiresLogin() throws Exception {
     mockMvc.perform(get("/api/v1/courses")).andExpect(status().isUnauthorized());
+  }
+
+  /** 퍼센트 인코딩한 /api 경로로 로그인 없이 API를 우회할 수 없다(D-06). */
+  @Test
+  void encodedApiPathDoesNotBypassLogin() throws Exception {
+    for (String path : new String[] {"/%61pi/v1/courses", "/%61pi/v1/me/enrollments"}) {
+      int status = mockMvc.perform(get(URI.create(path))).andReturn().getResponse().getStatus();
+      assertTrue(status == 401 || status == 400, path + " -> " + status);
+    }
+  }
+
+  /** 배포 스크립트가 남기는 .prev/.broken/.new 폴더는 서비스하지 않는다. */
+  @Test
+  void backupFoldersAreNotServed() throws Exception {
+    write("mfe/course.broken/remoteEntry.js", "// broken");
+    mockMvc.perform(get("/mfe/course.broken/remoteEntry.js")).andExpect(status().isNotFound());
   }
 }

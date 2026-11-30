@@ -50,15 +50,19 @@ public class FrontendResourceConfig implements WebMvcConfigurer {
         .addResourceHandler("/assets/**")
         .addResourceLocations(root + "shell/assets/")
         .setCacheControl(immutable);
-    registry
-        .addResourceHandler("/mfe/*/remoteEntry.js")
-        .addResourceLocations(root + "mfe/")
-        .setCacheControl(noCache)
-        .setUseLastModified(false);
-    registry
-        .addResourceHandler("/mfe/*/assets/**")
-        .addResourceLocations(root + "mfe/")
-        .setCacheControl(immutable);
+    // remote는 앱 이름을 명시한다. /mfe/*/ 로 열면 배포 스크립트가 남기는 .prev/.broken/.new 폴더까지 서비스된다.
+    for (String app : new String[] {"course", "enrollment"}) {
+      registry
+          .addResourceHandler("/mfe/" + app + "/remoteEntry.js")
+          // 정확한 경로 패턴은 요청 경로 전체(mfe/<앱>/remoteEntry.js)를 화면 폴더 기준으로 찾는다
+          .addResourceLocations(root)
+          .setCacheControl(noCache)
+          .setUseLastModified(false);
+      registry
+          .addResourceHandler("/mfe/" + app + "/assets/**")
+          .addResourceLocations(root + "mfe/" + app + "/assets/")
+          .setCacheControl(immutable);
+    }
   }
 
   /**

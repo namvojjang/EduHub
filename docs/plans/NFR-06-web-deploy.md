@@ -24,8 +24,12 @@ http://localhost:8080
 | 교재 | 이 프로젝트 | 이유 |
 |---|---|---|
 | Java 17(`Path.of`, `isBlank`) | Java 8(`Paths.get`, SpEL `trim().isEmpty()`) | 백엔드 Java 8 |
-| SecurityConfig: 로그인 외 화면 파일 permitAll | D-06(로그인 먼저) 뒤의 SecurityConfig에 "`/api` 밖(화면 파일·화면 주소)은 permitAll" 한 줄. API 보호는 그대로 | 화면 파일까지 401이면 로그인 화면도 못 띄운다. 로그인 강제는 shell(RequireAuth)과 `/api` 401이 한다 |
+| SecurityConfig: `/api` 밖 permitAll | D-06(로그인 먼저) 뒤에도 화면 파일·화면 주소는 로그인 없이 받아야 한다 → 아래 "공개 범위" 행의 GET 허용 목록으로 구현(처음의 `/api` 밖 permitAll은 최종 검토에서 우회가 발견돼 폐기) | 화면 파일까지 401이면 로그인 화면도 못 띄운다. 로그인 강제는 shell(RequireAuth)과 `/api` 401이 한다 |
 | shared에 MUI | Mantine (MFE 분리 때와 같음) | – |
+| 진입 파일 Last-Modified | `setUseLastModified(false)`(index.html·루트 *.js·remoteEntry.js) | 롤백하면 파일 수정 시각이 더 오래돼 If-Modified-Since에 304가 나가 문제 버전이 계속 쓰임 |
+| ps1 `$WebRoot` 기본값 | param에서 제거하고 본문에서 `$PSScriptRoot`로 계산 | 5.1은 param 기본값 계산 때 `$PSScriptRoot`가 비어 있음(교재는 둘 다 둠) |
+| SecurityConfig 공개 범위 | `/api/` 접두 부정 검사 대신 GET 허용 목록(`/`, `/index.html`, `/*.js`, `/assets/**`, `/mfe/**`, 화면 경로) | 원문 URI 검사는 `/%61pi/...`로 우회됨(D-06). antMatchers는 디코딩된 경로로 비교 |
+| remote 핸들러 | `/mfe/course/**`·`/mfe/enrollment/**`로 앱 이름 명시 | `/mfe/*/`면 .prev·.broken·.new가 서비스됨 |
 | SPA 경로 목록 | 우리 라우트: `/`, `/login`, `/courses/**`, `/my/**`, `/admin/**` | shell App.tsx 기준 |
 
 ## 3. 작업
