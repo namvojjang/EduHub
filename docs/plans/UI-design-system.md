@@ -49,7 +49,7 @@ T3~T6은 서로 다른 앱이라 파일이 겹치지 않는다(동시에 돌려�
 
 ## T5. course-mfe 상세·관리 (`CourseDetailPage.tsx`, `SessionCard.tsx`→`SessionRow.tsx`, `AdminCourseListPage.tsx`, `AdminCoursePage.tsx`, 대화상자 2개 + 테스트)
 - 상세: PageHeader(배지 meta, `목록으로`), 요약 카드(StatItem 4개, sessions로 계산하는 순수 함수 `summarizeSessions` + 단위 테스트), 회차 Panel + SessionRow(DateTile, 상태 배지, 장소, 남은 자리 막대 220 `seatColor`, `renderSessionAction` 슬롯).
-- 관리 목록: 툴바(검색 + 상태 칩 + 개수), Panel 표. 과정별 관리: 요약 카드 + 회차 Panel 표.
+- 관리 목록: 툴바(검색 + 개수; 상태 칩은 API에 상태 조건이 없어 제외), Panel 표. 과정별 관리: 요약 카드 + 회차 Panel 표.
 - 오류 화면의 자체 Breadcrumbs는 PageHeader로 통일.
 - 테스트: 기존 단언 유지(질의 경로만 조정), `summarizeSessions` 테스트 추가.
 
