@@ -2,20 +2,6 @@ import type { ErrorResponse } from '@eduhub/api-client';
 import axios from 'axios';
 import { getErrorMessage } from '@eduhub/http';
 
-// 회차 상태 라벨·색. course-mfe의 constants/statusLabels와 같은 값을 복제한다:
-// remote끼리는 import하지 않으므로 course-mfe 것을 쓰지 않는다(설계 Q4, NFR-07).
-export const SESSION_STATUS_LABEL: Record<string, string> = {
-  RECRUITING: '모집 중',
-  CLOSED: '모집 마감',
-  COMPLETED: '교육 완료',
-};
-
-export const SESSION_STATUS_COLOR: Record<string, string> = {
-  RECRUITING: 'indigo',
-  CLOSED: 'gray',
-  COMPLETED: 'dark',
-};
-
 /** 없는 회차(404 SESSION_NOT_FOUND). 일반 오류와 화면이 달라서 따로 가려낸다. */
 export function isSessionNotFound(e: unknown): boolean {
   return (

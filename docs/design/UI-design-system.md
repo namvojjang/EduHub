@@ -65,7 +65,7 @@ UI-polish와 달라지는 점: 교육 완료 indigo→grape, 수료 teal→indig
 
 ### 4.1 메인(교육과정 목록, FR-01) — 시안 `01-courses.png`
 - PageHeader + 보기 전환(카드/표) → **요약 줄(StatCard 4개: 신청 확정·대기 중·수료 완료·이번 달 회차)** → 분류 칩 + 개수 → 왼쪽 카드 그리드 2열, 오른쪽 **다가오는 회차 패널**(368px).
-- 요약 줄과 다가오는 회차는 **내 신청 데이터(enrollment-mfe)** 라서 course-mfe가 직접 만들 수 없다(remote끼리 import 금지). 기존 `renderSessionAction` 방식대로 **슬롯**으로 조립한다: `CourseListPage`에 `renderSummary?`, `renderAside?` prop을 두고, shell이 enrollment-mfe가 노출하는 `MyEnrollmentSummary`, `UpcomingSessionsPanel`을 넣는다. 데이터는 기존 `GET` 내 신청 내역 API로 계산한다(새 API 없음).
+- 요약 줄과 다가오는 회차는 **내 신청 데이터(enrollment-mfe)** 라서 course-mfe가 직접 만들 수 없다(remote끼리 import 금지). 기존 `renderSessionAction` 방식대로 **슬롯**으로 조립한다: `CourseListPage`에 `renderSummary?`, `renderAside?` prop을 두고, shell이 enrollment-mfe가 노출하는 `MyEnrollmentSummary`, `UpcomingSessionsPanel`을 넣는다. 데이터는 기존 `GET` 내 신청 내역 API로 계산한다(새 API 없음). 정의(T6 검토에서 확정): "이번 달 회차" = 이번 달에 시작하는 확정·대기 회차(이미 지난 것 포함), "다가오는 회차" = 지금 이후 시작하는 확정·대기 회차 최대 3건. 두 슬롯은 각자 API를 불러 독립적으로 로딩·실패한다(같은 API 2회 호출은 허용).
 - 과정 카드: 위 6px 띠 → **커버 92px(분류 그라데이션 + 분류 배지 + 52px 아이콘 타일)**, 본문은 제목 + `자세히` 버튼. 회차 수·남은 자리·가장 빠른 일정 줄은 목록 API에 없으므로 **넣지 않는다**(API 확장 후 추가, 가이드 3장 데이터 주의).
 - 표 보기는 Panel 안 표로.
 

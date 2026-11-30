@@ -35,6 +35,8 @@ export default defineConfig(({ mode }) => ({
           './EnrollButton': './src/components/EnrollButton.tsx',
           './MyEnrollmentsPage': './src/pages/MyEnrollmentsPage.tsx',
           './RosterPage': './src/pages/RosterPage.tsx',
+          './MyEnrollmentSummary': './src/components/MyEnrollmentSummary.tsx',
+          './UpcomingSessionsPanel': './src/components/UpcomingSessionsPanel.tsx',
         },
         shared,
         dts: false,

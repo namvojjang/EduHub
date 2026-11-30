@@ -3,30 +3,38 @@ import {
   Alert,
   Anchor,
   Badge,
-  Breadcrumbs,
   Button,
-  Card,
   Checkbox,
-  Container,
   Group,
   List,
   Skeleton,
   Stack,
   Table,
   Text,
-  Title,
+  ThemeIcon,
+  Tooltip,
 } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
-import { IconSearchOff } from '@tabler/icons-react';
+import { IconArrowUp, IconClock, IconSearchOff, IconUsers } from '@tabler/icons-react';
 import axios from 'axios';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { col, dataTableProps, EmptyState, formatDateTime } from '@eduhub/ui';
-import { ENROLLMENT_STATUS_COLOR, ENROLLMENT_STATUS_LABEL } from '../constants/enrollmentLabels';
 import {
+  col,
+  dataTableProps,
+  EmptyState,
+  ENROLLMENT_STATUS_COLOR,
+  ENROLLMENT_STATUS_LABEL,
+  formatDateTime,
+  ICON,
+  PageHeader,
+  Panel,
   SESSION_STATUS_COLOR,
   SESSION_STATUS_LABEL,
+  waitingLabel,
+} from '@eduhub/ui';
+import {
   failureReasonLabel,
   isSessionNotFound,
   rosterErrorMessage,
@@ -234,28 +242,18 @@ export function RosterPage() {
   const courseLabel = data?.courseTitle ?? '과정';
 
   return (
-    <Container size="lg" py="md">
-      <Stack gap="xl">
-        {/* 페이지 머리(설계 2-2, 시안 ③): 경로 → 제목 → 메타 한 줄 */}
-        <Stack gap="xs">
-          <Breadcrumbs>
-            <Anchor component={Link} to="/admin/courses" size="sm">
-              과정 관리
-            </Anchor>
-            {data && (
-              <Anchor component={Link} to={backTo} size="sm">
-                {courseLabel}
-              </Anchor>
-            )}
-            <Text size="sm" c="dimmed" aria-current="page">
-              명단
-            </Text>
-          </Breadcrumbs>
-          <Title order={2}>명단·수료</Title>
-          {data && (
-            <Group gap="xs">
-              {/* 어느 과정의 명단인지 보이게 과정명을 앞에 굵게 */}
-              <Text fw={600}>{courseLabel}</Text>
+    <Stack gap="lg">
+      <PageHeader
+        breadcrumbs={[
+          { label: '과정 관리', to: '/admin/courses' },
+          ...(data ? [{ label: courseLabel, to: backTo }] : []),
+          { label: '명단' },
+        ]}
+        title="명단·수료"
+        description={data ? courseLabel : undefined}
+        meta={
+          data && (
+            <>
               <Text c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
                 {`${formatDateTime(data.sessionStartAt)} · 정원 ${data.capacity ?? '-'}명`}
               </Text>
@@ -264,196 +262,195 @@ export function RosterPage() {
                   {SESSION_STATUS_LABEL[data.sessionStatus] ?? data.sessionStatus}
                 </Badge>
               )}
-            </Group>
+            </>
+          )
+        }
+      />
+
+      {notice && (
+        <Alert color={notice.color} withCloseButton onClose={() => setNotice(null)}>
+          <Text size="sm">{notice.message}</Text>
+          {notice.failures.length > 0 && (
+            <List size="sm" mt="xs">
+              {notice.failures.map((f) => (
+                <List.Item key={f.key}>{f.text}</List.Item>
+              ))}
+            </List>
           )}
+        </Alert>
+      )}
+
+      {validId && loading && !data && error === null && (
+        <Stack role="status" aria-label="불러오는 중" aria-busy="true">
+          <Skeleton height={60} radius="lg" />
+          <Skeleton height={200} radius="lg" />
         </Stack>
+      )}
 
-        {notice && (
-          <Alert color={notice.color} withCloseButton onClose={() => setNotice(null)}>
-            <Text size="sm">{notice.message}</Text>
-            {notice.failures.length > 0 && (
-              <List size="sm" mt="xs">
-                {notice.failures.map((f) => (
-                  <List.Item key={f.key}>{f.text}</List.Item>
-                ))}
-              </List>
-            )}
-          </Alert>
-        )}
+      {notFound && (
+        <EmptyState
+          // EmptyState 규격: 타일 56 안에 아이콘 28
+          icon={<IconSearchOff size={28} />}
+          title="회차를 찾을 수 없습니다."
+          action={
+            <Button component={Link} to="/admin/courses" variant="default">
+              과정 관리로
+            </Button>
+          }
+        />
+      )}
 
-        {validId && loading && !data && error === null && (
-          <Stack role="status" aria-label="불러오는 중" aria-busy="true">
-            <Skeleton height={60} radius="lg" />
-            <Skeleton height={200} radius="lg" />
-          </Stack>
-        )}
+      {errorMessage !== null && (
+        <Alert color="red" title="명단을 불러오지 못했습니다.">
+          <Text size="sm">{errorMessage}</Text>
+          {stale && (
+            <Text size="sm" mt="xs">
+              표가 최신이 아닐 수 있습니다. 페이지를 새로고침해 주세요.
+            </Text>
+          )}
+        </Alert>
+      )}
 
-        {notFound && (
-          <EmptyState
-            icon={<IconSearchOff size={28} />}
-            title="회차를 찾을 수 없습니다."
-            action={
-              <Button component={Link} to="/admin/courses" variant="default">
-                과정 관리로
-              </Button>
+      {data && (
+        <>
+          {!sessionCompleted && (
+            <Alert color="blue">
+              <Group justify="space-between" wrap="nowrap">
+                <Text size="sm">교육 완료 처리 후 수료를 기록할 수 있습니다.</Text>
+                <Button
+                  size="xs"
+                  color="red"
+                  variant="light"
+                  disabled={busy}
+                  onClick={confirmCompleteSession}
+                >
+                  교육 완료 처리
+                </Button>
+              </Group>
+            </Alert>
+          )}
+
+          <Panel
+            title="확정자"
+            description={
+              selectedIds.length > 0
+                ? `${confirmed.length}명 · ${selectedIds.length}명 선택됨`
+                : `${confirmed.length}명`
             }
-          />
-        )}
-
-        {errorMessage !== null && (
-          <Alert color="red" title="명단을 불러오지 못했습니다.">
-            <Text size="sm">{errorMessage}</Text>
-            {stale && (
-              <Text size="sm" mt="xs">
-                표가 최신이 아닐 수 있습니다. 페이지를 새로고침해 주세요.
-              </Text>
-            )}
-          </Alert>
-        )}
-
-        {data && (
-          <>
-            {!sessionCompleted && (
-              <Alert color="blue">
-                <Group justify="space-between" wrap="nowrap">
-                  <Text size="sm">교육 완료 처리 후 수료를 기록할 수 있습니다.</Text>
-                  <Button
-                    size="xs"
-                    color="red"
-                    variant="light"
-                    disabled={busy}
-                    onClick={confirmCompleteSession}
-                  >
-                    교육 완료 처리
-                  </Button>
-                </Group>
-              </Alert>
-            )}
-
-            <Card withBorder radius="lg" shadow="xs" padding={0}>
-              <Group justify="space-between" p="lg" pb="md">
-                <Group gap="xs" align="baseline">
-                  <Title order={3}>확정자</Title>
-                  <Text fz="sm" c="dimmed">
-                    {selectedIds.length > 0
-                      ? `${confirmed.length}명 · ${selectedIds.length}명 선택됨`
-                      : `${confirmed.length}명`}
-                  </Text>
-                </Group>
-                {/* 처리 버튼은 이 섹션 머리 오른쪽: 미수료(light red) → 수료(filled, 주요 동작) */}
-                <Group gap="xs">
-                  <Button
-                    color="red"
-                    variant="light"
-                    disabled={!sessionCompleted || selectedIds.length === 0 || busy}
-                    onClick={() => confirmRecord('NOT_COMPLETED')}
-                  >
-                    {`선택한 ${selectedIds.length}명 미수료 처리`}
-                  </Button>
-                  <Button
-                    disabled={!sessionCompleted || selectedIds.length === 0 || busy}
-                    onClick={() => confirmRecord('COMPLETED')}
-                  >
-                    {`선택한 ${selectedIds.length}명 수료 처리`}
-                  </Button>
-                </Group>
+            icon={<IconUsers size={ICON.lg} stroke={ICON.stroke} />}
+            action={
+              /* 처리 버튼은 패널 머리 오른쪽: 미수료(light red) → 수료(filled, 주요 동작) */
+              <Group gap="xs">
+                <Button
+                  size="xs"
+                  color="red"
+                  variant="light"
+                  disabled={!sessionCompleted || selectedIds.length === 0 || busy}
+                  onClick={() => confirmRecord('NOT_COMPLETED')}
+                >
+                  {`선택한 ${selectedIds.length}명 미수료 처리`}
+                </Button>
+                <Button
+                  size="xs"
+                  disabled={!sessionCompleted || selectedIds.length === 0 || busy}
+                  onClick={() => confirmRecord('COMPLETED')}
+                >
+                  {`선택한 ${selectedIds.length}명 수료 처리`}
+                </Button>
               </Group>
-              {confirmed.length === 0 ? (
-                <EmptyState title="확정된 신청자가 없습니다." />
-              ) : (
-                <Table.ScrollContainer minWidth={640}>
-                  <Table {...dataTableProps} aria-label="확정자 명단">
-                    <Table.Thead>
-                      <Table.Tr>
-                        <Table.Th {...col.check}>
-                          <Checkbox
-                            aria-label="전체 선택"
-                            checked={allSelected}
-                            indeterminate={selectedIds.length > 0 && !allSelected}
-                            disabled={selectableIds.length === 0 || busy}
-                            onChange={(e) => toggleAll(e.currentTarget.checked)}
-                          />
-                        </Table.Th>
-                        <Table.Th {...col.text}>이름</Table.Th>
-                        <Table.Th {...col.text} w={120}>
-                          사번
-                        </Table.Th>
-                        <Table.Th {...col.status} w={200}>
-                          상태
-                        </Table.Th>
-                        <Table.Th {...col.date}>확정일</Table.Th>
-                      </Table.Tr>
-                    </Table.Thead>
-                    <Table.Tbody>
-                      {confirmed.map((entry, index) => {
-                        const id = selectableId(entry, sessionCompleted);
-                        return (
-                          <ConfirmedRow
-                            key={entry.enrollmentId ?? index}
-                            entry={entry}
-                            selectable={id !== null && !busy}
-                            checked={id !== null && selectedIds.includes(id)}
-                            onToggle={(checked) => id !== null && toggle(id, checked)}
-                          />
-                        );
-                      })}
-                    </Table.Tbody>
-                  </Table>
-                </Table.ScrollContainer>
-              )}
-            </Card>
+            }
+          >
+            {confirmed.length === 0 ? (
+              <EmptyState title="확정된 신청자가 없습니다." />
+            ) : (
+              <Table.ScrollContainer minWidth={640}>
+                <Table {...dataTableProps} aria-label="확정자 명단">
+                  <Table.Thead>
+                    <Table.Tr>
+                      <Table.Th {...col.check}>
+                        <Checkbox
+                          aria-label="전체 선택"
+                          checked={allSelected}
+                          indeterminate={selectedIds.length > 0 && !allSelected}
+                          disabled={selectableIds.length === 0 || busy}
+                          onChange={(e) => toggleAll(e.currentTarget.checked)}
+                        />
+                      </Table.Th>
+                      <Table.Th {...col.text}>이름</Table.Th>
+                      <Table.Th {...col.text} w={120}>
+                        사번
+                      </Table.Th>
+                      <Table.Th {...col.status} w={200}>
+                        상태
+                      </Table.Th>
+                      <Table.Th {...col.date}>확정일</Table.Th>
+                    </Table.Tr>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {confirmed.map((entry, index) => {
+                      const id = selectableId(entry, sessionCompleted);
+                      return (
+                        <ConfirmedRow
+                          key={entry.enrollmentId ?? index}
+                          entry={entry}
+                          selectable={id !== null && !busy}
+                          checked={id !== null && selectedIds.includes(id)}
+                          onToggle={(checked) => id !== null && toggle(id, checked)}
+                        />
+                      );
+                    })}
+                  </Table.Tbody>
+                </Table>
+              </Table.ScrollContainer>
+            )}
+          </Panel>
 
-            <Card withBorder radius="lg" shadow="xs" padding={0}>
-              <Group justify="space-between" p="lg" pb="md">
-                <Group gap="xs" align="baseline">
-                  <Title order={3}>대기자</Title>
-                  <Text fz="sm" c="dimmed">
-                    {`${waiting.length}명`}
-                  </Text>
-                </Group>
-              </Group>
-              {waiting.length === 0 ? (
-                <EmptyState title="대기자가 없습니다." />
-              ) : (
-                <Table.ScrollContainer minWidth={560}>
-                  <Table {...dataTableProps} aria-label="대기자 명단">
-                    <Table.Thead>
-                      <Table.Tr>
-                        {/* 값이 숫자가 아니라 "대기 N번" 문자열이라 col.num이 아닌 col.text */}
-                        <Table.Th {...col.text} w={120}>
-                          순번
-                        </Table.Th>
-                        <Table.Th {...col.text}>이름</Table.Th>
-                        <Table.Th {...col.text} w={120}>
-                          사번
-                        </Table.Th>
-                        <Table.Th {...col.date}>신청일</Table.Th>
+          <Panel
+            title="대기자"
+            description={`${waiting.length}명`}
+            icon={<IconClock size={ICON.lg} stroke={ICON.stroke} />}
+          >
+            {waiting.length === 0 ? (
+              <EmptyState title="대기자가 없습니다." />
+            ) : (
+              <Table.ScrollContainer minWidth={560}>
+                <Table {...dataTableProps} aria-label="대기자 명단">
+                  <Table.Thead>
+                    <Table.Tr>
+                      {/* 값이 숫자가 아니라 "대기 N번" 문자열이라 col.num이 아닌 col.text */}
+                      <Table.Th {...col.text} w={120}>
+                        순번
+                      </Table.Th>
+                      <Table.Th {...col.text}>이름</Table.Th>
+                      <Table.Th {...col.text} w={120}>
+                        사번
+                      </Table.Th>
+                      <Table.Th {...col.date}>신청일</Table.Th>
+                    </Table.Tr>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {waiting.map((entry, index) => (
+                      <Table.Tr key={entry.enrollmentId ?? index}>
+                        <Table.Td {...col.text} w={120}>
+                          {typeof entry.waitingNumber === 'number'
+                            ? waitingLabel(entry.waitingNumber)
+                            : '대기'}
+                        </Table.Td>
+                        <Table.Td {...col.text}>{entry.name ?? '(알 수 없음)'}</Table.Td>
+                        <Table.Td {...col.text} w={120}>
+                          {entry.employeeNo ?? '–'}
+                        </Table.Td>
+                        <Table.Td {...col.date}>{formatDateTime(entry.appliedAt)}</Table.Td>
                       </Table.Tr>
-                    </Table.Thead>
-                    <Table.Tbody>
-                      {waiting.map((entry, index) => (
-                        <Table.Tr key={entry.enrollmentId ?? index}>
-                          <Table.Td {...col.text} w={120}>
-                            {typeof entry.waitingNumber === 'number'
-                              ? `대기 ${entry.waitingNumber}번`
-                              : '대기'}
-                          </Table.Td>
-                          <Table.Td {...col.text}>{entry.name ?? '(알 수 없음)'}</Table.Td>
-                          <Table.Td {...col.text} w={120}>
-                            {entry.employeeNo ?? '–'}
-                          </Table.Td>
-                          <Table.Td {...col.date}>{formatDateTime(entry.appliedAt)}</Table.Td>
-                        </Table.Tr>
-                      ))}
-                    </Table.Tbody>
-                  </Table>
-                </Table.ScrollContainer>
-              )}
-            </Card>
-          </>
-        )}
-      </Stack>
-    </Container>
+                    ))}
+                  </Table.Tbody>
+                </Table>
+              </Table.ScrollContainer>
+            )}
+          </Panel>
+        </>
+      )}
+    </Stack>
   );
 }
 
@@ -482,13 +479,22 @@ function ConfirmedRow({ entry, selectable, checked, onToggle }: ConfirmedRowProp
       </Table.Td>
       <Table.Td {...col.status} w={200}>
         <Group gap="xs" wrap="nowrap" justify="center">
-          <Badge color={ENROLLMENT_STATUS_COLOR[status] ?? 'gray'}>
+          <Badge variant="light" color={ENROLLMENT_STATUS_COLOR[status] ?? 'gray'}>
             {ENROLLMENT_STATUS_LABEL[status] ?? (status || '-')}
           </Badge>
           {entry.promoted && (
-            <Badge size="xs" variant="outline" color="teal">
-              대기에서 확정
-            </Badge>
+            <Tooltip label="대기에서 승급">
+              <ThemeIcon
+                size="xs"
+                variant="transparent"
+                color="teal"
+                role="img"
+                tabIndex={0}
+                aria-label="대기에서 승급"
+              >
+                <IconArrowUp size={ICON.xs} stroke={ICON.stroke} />
+              </ThemeIcon>
+            </Tooltip>
           )}
         </Group>
       </Table.Td>

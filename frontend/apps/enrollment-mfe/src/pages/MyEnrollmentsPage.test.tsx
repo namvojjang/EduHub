@@ -76,7 +76,7 @@ describe('MyEnrollmentsPage', () => {
       '/courses/1',
     );
     expect(screen.getByText('대기 3번')).toBeInTheDocument();
-    expect(screen.getByText('대기에서 확정')).toBeInTheDocument();
+    expect(screen.getByLabelText('대기에서 승급')).toBeInTheDocument();
     expect(screen.getByText('2026-12-01 09:00')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Java 기초 신청 취소' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Spring 심화 신청 취소' })).toBeInTheDocument();
@@ -93,14 +93,20 @@ describe('MyEnrollmentsPage', () => {
     expect(within(row).queryByText(/번/)).not.toBeInTheDocument();
   });
 
-  it('M2 필터 "대기"를 누르면 listMyEnrollments("WAITING")을 부른다', async () => {
+  it('M2 필터 "대기"를 누르면 대기 신청만 보이고, 칩에 상태별 개수가 있다', async () => {
     listMock.mockResolvedValue(listResult(rows));
     renderPage();
     await screen.findByRole('link', { name: 'Java 기초' });
     expect(listMock).toHaveBeenLastCalledWith(undefined);
+    expect(screen.getByRole('radio', { name: '전체 3', hidden: true })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('radio', { name: '대기', hidden: true }));
-    await waitFor(() => expect(listMock).toHaveBeenLastCalledWith('WAITING'));
+    fireEvent.click(screen.getByRole('radio', { name: '대기 1', hidden: true }));
+    await waitFor(() =>
+      expect(screen.queryByRole('link', { name: 'Java 기초' })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('link', { name: 'Spring 심화' })).toBeInTheDocument();
+    // 개수를 위해 전체를 한 번만 불러오고 필터는 화면에서 적용한다
+    expect(listMock).toHaveBeenCalledTimes(1);
   });
 
   it('M3 취소 확인 → cancelEnrollment(id) → 알림 → 재조회', async () => {
@@ -266,5 +272,22 @@ describe('MyEnrollmentsPage', () => {
     listMock.mockRejectedValue(new Error('서버 오류'));
     renderPage();
     expect(await screen.findByText('서버 오류')).toBeInTheDocument();
+  });
+
+  it('필터 결과가 0건이면 "이 상태의 신청이 없습니다."를 보인다', async () => {
+    listMock.mockResolvedValue(listResult(rows));
+    renderPage();
+    await screen.findByRole('link', { name: 'Java 기초' });
+    fireEvent.click(screen.getByRole('radio', { name: '수료 0', hidden: true }));
+    expect(await screen.findByText('이 상태의 신청이 없습니다.')).toBeInTheDocument();
+    expect(screen.queryByText('신청 내역이 없습니다.')).not.toBeInTheDocument();
+  });
+
+  it('조회 오류 시 칩에는 개수를 붙이지 않는다', async () => {
+    listMock.mockRejectedValue(new Error('서버 오류'));
+    renderPage();
+    await screen.findByText('서버 오류');
+    expect(screen.getByRole('radio', { name: '전체', hidden: true })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: '대기', hidden: true })).toBeInTheDocument();
   });
 });
