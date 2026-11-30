@@ -74,6 +74,11 @@ describe('AppLayout', () => {
     expect(screen.getByRole('button', { name: '화면 테마 전환' })).toBeInTheDocument();
   });
 
+  it('내비 맨 아래에 대기 자동 승급 안내 카드가 있다', () => {
+    renderAt('/');
+    expect(screen.getByTestId('nav-guide-card')).toHaveTextContent('대기 자동 승급');
+  });
+
   it('/에서는 과정 관리 내비가 active가 아니다', () => {
     renderAt('/');
     expect(screen.getByRole('link', { name: /과정 관리/ })).not.toHaveAttribute('data-active');
@@ -156,7 +161,9 @@ describe('AppLayout 로그인 상태별 메뉴 (L1)', () => {
     renderAt('/', employee);
     fireEvent.click(screen.getByRole('button', { name: '사용자 메뉴' }));
     expect(await screen.findByText('사번 E1001', {}, { timeout: 2000 })).toBeInTheDocument();
-    expect(screen.getByText('사원')).toBeInTheDocument();
+    // 헤더(sm 이상)와 드롭다운(모바일 대비) 두 곳에 역할이 있다.
+    // 헤더와 사용자 메뉴 두 곳에 역할이 보인다(모바일은 헤더 쪽이 숨고 메뉴에 남는다).
+    expect(screen.getAllByText('사원')).toHaveLength(2);
   });
 
   it('F7 로그아웃하면 토큰을 지우고 /login으로 이동하고 토스트를 띄운다', async () => {

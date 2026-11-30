@@ -108,7 +108,7 @@ describe('RosterPage', () => {
     const first = confirmed.getByText('김사원').closest('tr') as HTMLElement;
     expect(within(first).getByText('E1001')).toBeInTheDocument();
     expect(within(first).getByText('확정')).toBeInTheDocument();
-    expect(within(first).getByText('대기에서 확정')).toBeInTheDocument();
+    expect(within(first).getByLabelText('대기에서 승급')).toBeInTheDocument();
     expect(within(first).getByText('2026-11-05 10:00')).toBeInTheDocument();
 
     const second = confirmed.getByText('(알 수 없음)').closest('tr') as HTMLElement;

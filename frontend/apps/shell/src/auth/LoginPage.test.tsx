@@ -46,6 +46,18 @@ beforeEach(() => {
   vi.mocked(authApi.getMe).mockReset();
 });
 
+describe('LoginPage 글자 크기(테마 fontSizes 변경이 번지지 않음)', () => {
+  it('입력창·라벨·로그인 버튼이 16px로 고정된다', () => {
+    renderLogin();
+    expect(screen.getByLabelText(/사번/)).toHaveStyle({ fontSize: '16px' });
+    expect(screen.getByText('사번').closest('label')).toHaveStyle({ fontSize: '16px' });
+    // fz={16}은 인라인 font-size(1rem)로 들어가 Button의 --button-fz(md=14)보다 우선한다.
+    expect(screen.getByRole('button', { name: '로그인' }).style.fontSize).toBe(
+      'calc(1rem * var(--mantine-scale))',
+    );
+  });
+});
+
 describe('safeRedirectPath', () => {
   it.each([
     ['/admin/courses?a=1', '/admin/courses?a=1'],

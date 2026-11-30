@@ -44,7 +44,7 @@ export function EnrollButton({ sessionId, disabledReason, onChanged }: EnrollBut
     // 결과가 버튼 자리를 대체하므로 상시 live region을 둘 수 없다. 나타날 때 읽히도록 role="alert"를 쓴다.
     return (
       <Alert color={color} role="alert">
-        <Stack gap={4}>
+        <Stack gap="xs">
           <Text size="sm">{message}</Text>
           <Anchor component={Link} to="/my/enrollments" size="sm">
             내 신청 내역
@@ -56,8 +56,8 @@ export function EnrollButton({ sessionId, disabledReason, onChanged }: EnrollBut
 
   if (disabledReason) {
     return (
-      <Stack gap={4} align="flex-end">
-        <Button disabled aria-describedby={noticeId}>
+      <Stack gap="xs" align="flex-end">
+        <Button size="xs" disabled aria-describedby={noticeId}>
           신청하기
         </Button>
         <Text id={noticeId} size="xs" c="dimmed">
@@ -90,8 +90,9 @@ export function EnrollButton({ sessionId, disabledReason, onChanged }: EnrollBut
   };
 
   return (
-    <Stack gap={4} align="flex-end">
+    <Stack gap="xs" align="flex-end">
       <Button
+        size="xs"
         onClick={handleClick}
         loading={pending}
         aria-describedby={error ? noticeId : undefined}

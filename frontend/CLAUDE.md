@@ -10,7 +10,7 @@
 | `apps/course-mfe` | 3001 | remote. 과정 목록·상세·관리 화면 (FR-01~03) |
 | `apps/enrollment-mfe` | 3002 | remote. 신청 버튼, 내 신청 내역, 명단·수료 (FR-04~08) |
 | `packages/http` | — | `@eduhub/http`: `tokenStore`, 토큰 첨부·401 처리 `http`, API 인스턴스, `getErrorMessage` |
-| `packages/ui` | — | `@eduhub/ui`: 두 remote가 함께 쓰는 `EmptyState`, `formatDateTime` |
+| `packages/ui` | — | `@eduhub/ui`: 테마(`eduhubTheme`·`eduhubCssVariablesResolver`), 상태 라벨·색 표(`statusLabels`), 아이콘 규격(`ICON`), 공용 컴포넌트(`PageHeader`·`Panel`·`StatCard`·`StatItem`·`DateTile`·`EmptyState`), 표 프리셋(`col`·`dataTableProps`), `formatDateTime` |
 | `packages/api-client` | — | OpenAPI 생성 코드만 (직접 수정 금지, 훅이 막음) |
 
 ## 명령
@@ -42,11 +42,15 @@ npm run preview -w apps/shell             # 빌드 결과로 실행 (각 앱 bui
 ## UI
 
 - UI는 Mantine 8.3(`@mantine/core`·`hooks`·`modals`·`notifications`), 아이콘은 `@tabler/icons-react`, 글꼴은 `pretendard`(shell에서 로드)를 쓴다. Mantine 9는 React 19.2가 필요해 React 19 전환 때 함께 올린다.
-- 색은 테마 토큰이나 `light-dark()`만 쓴다(다크 모드 대응). 테마는 `apps/shell/src/theme.ts` 한 곳.
-- 화면 디자인 규칙(`docs/design/UI-polish.md` 2장, 시안 `docs/design/mockups/ui-polish.html`):
-  - 페이지는 `Container size="lg" py="md"`(shell `AppShell padding="md"`와 합쳐 바깥 여백 32px). 간격은 8px 체계(섹션 사이 32, 카드 안 24, 요소 16)만.
-  - Card는 `withBorder radius="lg" shadow="xs"`를 명시한다(remote 단독 실행에는 shell 테마가 없다). 표는 카드 안에 두고 `@eduhub/ui`의 `dataTableProps`와 열 프리셋 `col.text/num/date/status/check/action`을 쓴다(머리글 정렬 = 칸 정렬, 빈 칸은 "–").
-  - 페이지 주요 버튼은 하나만 filled, 표 안 버튼은 `size="xs"`.
+- 색은 테마 토큰이나 `light-dark()`·Mantine 변수만 쓴다(hex 금지, 다크 모드 대응). 테마 정의는 `packages/ui/src/theme.ts` 한 곳(shell `src/theme.ts`는 다시 내보내기만, Provider는 shell). 각 앱 테스트 렌더도 같은 테마를 쓴다.
+- 화면 디자인 규칙: `docs/design/UI-design-system.md` 2~4장(값·컴포넌트·화면), 토큰 표 `docs/design/UI-style-guide.md`, 시안 `docs/design/eduhub-ui.figcraft`·`docs/design/ui-shots/`. (`UI-polish.md` 2장은 대체됨)
+  - 본문 여백·최대 폭은 shell `AppLayout`이 준다(28/32/32/32, 모바일 16, 최대 1200). 화면은 `Container`를 쓰지 않고 최상위를 `Stack gap="lg"`(24)로 둔다.
+  - 간격은 테마 키(xs 8·sm 12·md 16·lg 24·xl 32)를 쓴다. 숫자는 두 경우만 허용: 4px 보조 간격(제목↔설명, 아이콘↔짧은 글자 — 가이드 1.5의 `space/1`, 테마 키가 없음)과 테마 키가 없는 시안 고정값(본문 위 28, EmptyState 위아래 48 등)은 이유 주석과 함께. 그 밖의 숫자 간격은 쓰지 않는다.
+  - 페이지 머리말은 `@eduhub/ui`의 `PageHeader`, 카드형 묶음은 `Panel`(표·목록은 그 안, 본문 여백 0). 표는 `dataTableProps`와 열 프리셋 `col.text/num/date/status/check/action`(머리글 정렬 = 칸 정렬, 빈 칸은 "–").
+  - 상태 라벨·색은 `@eduhub/ui`의 상태표만 쓴다(앱별 상수 금지). 배지는 테마 기본(sm·light).
+  - 아이콘은 `<IconX size={ICON.sm} stroke={ICON.stroke} />` 꼴로 `ICON` 크기(xs 14·sm 16·md 18·lg 20)를 쓴다. 타일 안 큰 아이콘만 예외로 가이드 1.7의 고정 크기(과정 카드 26, 빈 상태 28, 상세 요약 40)를 쓴다.
+  - 페이지 주요 버튼은 하나만 filled, 표·행 안 버튼은 `size="xs"`.
+  - 두 remote를 한 화면에 보일 때는 shell이 슬롯으로 조립한다(예: 메인 `renderSummary`/`renderAside`에 enrollment-mfe의 `MyEnrollmentSummary`/`UpcomingSessionsPanel`).
 
 ## 테스트 작성
 

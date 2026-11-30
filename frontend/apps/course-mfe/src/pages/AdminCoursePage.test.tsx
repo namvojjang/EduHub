@@ -140,9 +140,9 @@ describe('AdminCoursePage', () => {
     expect(recruiting).toHaveTextContent(/^명단$/);
     expect(recruiting).toHaveAttribute('href', '/admin/sessions/70/roster');
 
-    // 동작이 없는 관리 칸은 비우지 않고 "–"를 보인다(모집 중이 아닌 회차 2개).
+    // 동작이 없는 관리 칸은 비우지 않고 "–"를 보인다(모집 중이 아닌 회차 2개, 시작 일시 순이라 1·3번째 행).
     const rows = within(screen.getByRole('table', { name: '회차 관리 목록' })).getAllByRole('row');
-    expect(within(rows[2]).getByText('–')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('–')).toBeInTheDocument();
     expect(within(rows[3]).getByText('–')).toBeInTheDocument();
   });
 

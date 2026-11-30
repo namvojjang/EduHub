@@ -59,9 +59,15 @@ export function SessionFormDialog({ open, initial, onClose, onSubmit }: Props) {
   };
 
   return (
-    <Drawer opened={open} onClose={onClose} position="right" size="md" title={initial ? '회차 수정' : '회차 추가'}>
+    <Drawer
+      opened={open}
+      onClose={onClose}
+      position="right"
+      size="md"
+      title={initial ? '회차 수정' : '회차 추가'}
+    >
       <form onSubmit={handleSubmit}>
-        <Stack>
+        <Stack gap="md">
           {error && <Alert color="red">{error}</Alert>}
           <TextInput
             label="시작 일시"
@@ -85,7 +91,7 @@ export function SessionFormDialog({ open, initial, onClose, onSubmit }: Props) {
             value={form.capacity}
             onChange={(e) => setForm({ ...form, capacity: e.currentTarget.value })}
           />
-          <Group justify="flex-end">
+          <Group justify="flex-end" gap="sm" mt="xs">
             <Button variant="default" onClick={onClose}>
               취소
             </Button>

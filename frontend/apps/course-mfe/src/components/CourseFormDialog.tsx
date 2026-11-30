@@ -53,9 +53,15 @@ export function CourseFormDialog({ open, initial, onClose, onSubmit }: Props) {
   };
 
   return (
-    <Drawer opened={open} onClose={onClose} position="right" size="md" title={initial ? '과정 수정' : '과정 등록'}>
+    <Drawer
+      opened={open}
+      onClose={onClose}
+      position="right"
+      size="md"
+      title={initial ? '과정 수정' : '과정 등록'}
+    >
       <form onSubmit={handleSubmit}>
-        <Stack>
+        <Stack gap="md">
           {error && <Alert color="red">{error}</Alert>}
           <TextInput
             label="과정명"
@@ -84,7 +90,7 @@ export function CourseFormDialog({ open, initial, onClose, onSubmit }: Props) {
             value={form.description ?? ''}
             onChange={(e) => setForm({ ...form, description: e.currentTarget.value })}
           />
-          <Group justify="flex-end">
+          <Group justify="flex-end" gap="sm" mt="xs">
             <Button variant="default" onClick={onClose}>
               취소
             </Button>

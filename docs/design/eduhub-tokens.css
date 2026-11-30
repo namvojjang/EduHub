@@ -1,0 +1,92 @@
+/* Color · Light */
+:root {
+  --bg-app: #F8F9FA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F3F5;
+  --border-default: #E9ECEF;
+  --text-primary: #212529;
+  --text-secondary: #868E96;
+  --icon-default: #495057;
+  --brand-primary: #4C6EF5;
+  --brand-subtle: #EDF2FF;
+  --brand-on-primary: #FFFFFF;
+  --status-success: #0CA678;
+  --status-success-subtle: #E6FCF5;
+  --status-warning: #E67700;
+  --status-warning-subtle: #FFF9DB;
+  --status-danger: #E03131;
+  --status-danger-subtle: #FFF5F5;
+  --status-neutral: #495057;
+  --status-neutral-subtle: #F1F3F5;
+  --status-grape: #AE3EC9;
+  --status-grape-subtle: #F8F0FC;
+  --status-orange: #E8590C;
+  --status-orange-subtle: #FFF4E6;
+  --status-cyan: #1098AD;
+  --status-cyan-subtle: #E3FAFC;
+  --surface-raised: #FFFFFF;
+  --cover-dev-a: #EDF2FF;
+  --cover-dev-b: #E3FAFC;
+  --cover-data-a: #E3FAFC;
+  --cover-data-b: #E7F5FF;
+  --cover-lead-a: #F8F0FC;
+  --cover-lead-b: #FFF0F6;
+  --cover-common-a: #FFF4E6;
+  --cover-common-b: #FFF9DB;
+}
+/* Color · Dark */
+[data-color="Dark"] {
+  --bg-app: #1F1F1F;
+  --bg-surface: #242424;
+  --bg-subtle: #2E2E2E;
+  --border-default: #3A3A3A;
+  --text-primary: #E9ECEF;
+  --text-secondary: #909296;
+  --icon-default: #C1C2C5;
+  --brand-primary: #748FFC;
+  --brand-subtle: #2B3150;
+  --brand-on-primary: #FFFFFF;
+  --status-success: #38D9A9;
+  --status-success-subtle: #16352C;
+  --status-warning: #FFD43B;
+  --status-warning-subtle: #3A3417;
+  --status-danger: #FF8787;
+  --status-danger-subtle: #3B1F1F;
+  --status-neutral: #C1C2C5;
+  --status-neutral-subtle: #2E2E2E;
+  --status-grape: #E599F7;
+  --status-grape-subtle: #36203C;
+  --status-orange: #FFA94D;
+  --status-orange-subtle: #3A2A17;
+  --status-cyan: #3BC9DB;
+  --status-cyan-subtle: #15363B;
+  --surface-raised: #2E2E2E;
+  --cover-dev-a: #242A48;
+  --cover-dev-b: #1B3238;
+  --cover-data-a: #173238;
+  --cover-data-b: #1A2B40;
+  --cover-lead-a: #33223A;
+  --cover-lead-b: #3A2230;
+  --cover-common-a: #3A2C1C;
+  --cover-common-b: #36321A;
+}
+/* Dimension · Mode 1 */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --icon-xs: 14px;
+  --icon-sm: 16px;
+  --icon-md: 18px;
+  --icon-lg: 22px;
+  --icon-xl: 28px;
+}

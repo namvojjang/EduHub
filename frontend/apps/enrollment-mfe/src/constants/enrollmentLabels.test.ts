@@ -1,10 +1,6 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it } from 'vitest';
-import {
-  ENROLLMENT_STATUS_COLOR,
-  ENROLLMENT_STATUS_LABEL,
-  enrollmentErrorMessage,
-} from './enrollmentLabels';
+import { enrollmentErrorMessage } from './enrollmentLabels';
 
 function httpError(status: number, data: unknown): AxiosError {
   const config = { headers: new AxiosHeaders() };
@@ -16,21 +12,6 @@ function httpError(status: number, data: unknown): AxiosError {
     data,
   });
 }
-
-describe('ENROLLMENT_STATUS_LABEL', () => {
-  it('미수료를 포함한 5개 상태의 라벨과 색이 있다', () => {
-    expect(ENROLLMENT_STATUS_LABEL).toEqual({
-      CONFIRMED: '확정',
-      WAITING: '대기',
-      CANCELLED: '취소',
-      COMPLETED: '수료',
-      NOT_COMPLETED: '미수료',
-    });
-    expect(Object.keys(ENROLLMENT_STATUS_COLOR).sort()).toEqual(
-      Object.keys(ENROLLMENT_STATUS_LABEL).sort(),
-    );
-  });
-});
 
 describe('enrollmentErrorMessage', () => {
   it.each([

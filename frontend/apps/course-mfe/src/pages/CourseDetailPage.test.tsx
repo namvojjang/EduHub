@@ -102,9 +102,9 @@ describe('CourseDetailPage', () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toHaveTextContent('2026-12-01 09:00');
     expect(items[0]).toHaveTextContent('본사 3층');
-    expect(items[0]).toHaveTextContent('남은 자리 20 / 20');
+    expect(items[0]).toHaveTextContent('20 / 20');
     expect(items[0]).toHaveTextContent('모집 중');
-    expect(screen.queryByText('0 (정원 마감)')).not.toBeInTheDocument();
+    expect(screen.queryByText('0 / 20')).not.toBeInTheDocument();
     expect(screen.queryByText('마감 임박')).not.toBeInTheDocument();
     // 슬롯을 넘기지 않으면 카드 동작 자리에는 아무것도 그리지 않는다
     expect(within(items[0]).queryByRole('button')).not.toBeInTheDocument();
@@ -151,7 +151,8 @@ describe('CourseDetailPage', () => {
 
     renderAt('/courses/7', fakeAction);
 
-    const [open, closed, done] = within(
+    // 시작 일시 순으로 보이므로 11-01(done), 12-01(open), 12-02(closed) 순서
+    const [done, open, closed] = within(
       screen.getByRole('list', { name: '회차 목록' }),
     ).getAllByRole('listitem');
     expect(within(open).getByTestId('action-70')).toHaveTextContent('슬롯 70: 신청 가능');
@@ -244,7 +245,7 @@ describe('CourseDetailPage', () => {
 
     renderAt('/courses/7');
 
-    expect(screen.getByText('0 (정원 마감)')).toBeInTheDocument();
+    expect(within(screen.getByRole('listitem')).getByText('0 / 20')).toBeInTheDocument();
     expect(screen.queryByText('마감 임박')).not.toBeInTheDocument();
   });
 
@@ -254,7 +255,7 @@ describe('CourseDetailPage', () => {
     renderAt('/courses/7');
 
     expect(screen.getByText('마감 임박')).toBeInTheDocument();
-    expect(screen.getByRole('listitem')).toHaveTextContent('남은 자리 4 / 20');
+    expect(screen.getByRole('listitem')).toHaveTextContent('4 / 20');
   });
 
   it('로딩 중에는 "불러오는 중" 상태 영역을 보여 준다', () => {
@@ -301,5 +302,47 @@ describe('CourseDetailPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       '과정 정보를 불러오지 못했습니다. (Network Error)',
     );
+  });
+
+  it('회차를 시작 일시 순으로 보여 주고 startAt이 없는 회차는 맨 뒤에 둔다', () => {
+    useCourseDetailMock.mockReturnValue({
+      data: {
+        id: 7,
+        title: 'Java 기초',
+        category: '개발',
+        status: 'OPEN',
+        sessions: [
+          {
+            id: 1,
+            startAt: '2026-12-15T13:00:00',
+            place: 'B',
+            capacity: 10,
+            remainingSeats: 5,
+            status: 'RECRUITING',
+          },
+          { id: 2, place: 'N', capacity: 10, remainingSeats: 5, status: 'RECRUITING' },
+          {
+            id: 3,
+            startAt: '2026-12-02T09:00:00',
+            place: 'A',
+            capacity: 10,
+            remainingSeats: 5,
+            status: 'RECRUITING',
+          },
+        ],
+      },
+      loading: false,
+      notFound: false,
+      error: null,
+    });
+
+    renderAt('/courses/7', (session) => <span>{`슬롯 ${session.id}`}</span>);
+
+    const items = within(screen.getByRole('list', { name: '회차 목록' })).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      expect.stringContaining('슬롯 3'),
+      expect.stringContaining('슬롯 1'),
+      expect.stringContaining('슬롯 2'),
+    ]);
   });
 });

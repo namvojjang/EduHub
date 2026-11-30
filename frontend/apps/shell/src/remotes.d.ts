@@ -1,7 +1,13 @@
 // remote가 노출하는 화면의 타입 선언(설계 2-2). remote는 별도 빌드라 shell은 타입을 직접 알 수 없다.
 // remote의 실제 export는 모두 이름 있는 export다.
 declare module 'courseMfe/CourseListPage' {
-  export function CourseListPage(): JSX.Element;
+  import type { ReactNode } from 'react';
+
+  /** 요약·보조 영역 슬롯. course-mfe는 내용을 모르고 shell이 enrollment-mfe 컴포넌트를 끼운다. */
+  export function CourseListPage(props: {
+    renderSummary?: () => ReactNode;
+    renderAside?: () => ReactNode;
+  }): JSX.Element;
 }
 
 declare module 'courseMfe/CourseDetailPage' {
@@ -33,6 +39,14 @@ declare module 'enrollmentMfe/EnrollButton' {
 
 declare module 'enrollmentMfe/MyEnrollmentsPage' {
   export function MyEnrollmentsPage(): JSX.Element;
+}
+
+declare module 'enrollmentMfe/MyEnrollmentSummary' {
+  export function MyEnrollmentSummary(): JSX.Element;
+}
+
+declare module 'enrollmentMfe/UpcomingSessionsPanel' {
+  export function UpcomingSessionsPanel(): JSX.Element;
 }
 
 declare module 'enrollmentMfe/RosterPage' {
