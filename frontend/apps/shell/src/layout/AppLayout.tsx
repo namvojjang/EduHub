@@ -231,7 +231,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </AppShell.Navbar>
 
       <AppShell.Main bg="light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8))">
-        <Box maw={1200} mx="auto" pt={28} pb={32} px={{ base: 16, sm: 32 }}>
+        {/* 본문 여백: 위 28(시안 값, 테마 키 없음)·아래 xl 32·좌우 xl 32(모바일 md 16), 최대 폭 1200 */}
+        <Box maw={1200} mx="auto" pt={28} pb="xl" px={{ base: 'md', sm: 'xl' }}>
           {children}
         </Box>
       </AppShell.Main>

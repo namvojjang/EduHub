@@ -15,7 +15,30 @@ vi.mock('@eduhub/http', async (importOriginal) => ({
 
 // remote 모듈은 vite.config.ts의 테스트용 가상 모듈로 풀리고, 여기서 내용을 채운다.
 vi.mock('courseMfe/CourseListPage', () => ({
-  CourseListPage: () => <div>과정 목록 화면</div>,
+  // 실제 화면처럼 요약·보조 영역 슬롯을 부른다.
+  CourseListPage: ({
+    renderSummary,
+    renderAside,
+  }: {
+    renderSummary?: () => React.ReactNode;
+    renderAside?: () => React.ReactNode;
+  }) => (
+    <div>
+      <div>과정 목록 화면</div>
+      {renderSummary?.()}
+      {renderAside?.()}
+    </div>
+  ),
+}));
+vi.mock('enrollmentMfe/MyEnrollmentSummary', () => ({
+  MyEnrollmentSummary: () => <div>내 신청 요약 슬롯</div>,
+}));
+vi.mock('enrollmentMfe/UpcomingSessionsPanel', () => ({
+  // panelDown이 true인 동안은 이 remote만 불러오기에 실패한다.
+  get UpcomingSessionsPanel() {
+    if (remote.panelDown) throw new Error('remote down');
+    return () => <div>다가오는 회차 슬롯</div>;
+  },
 }));
 vi.mock('courseMfe/CourseDetailPage', () => ({
   // 실제 화면처럼 회차마다 슬롯을 부른다. id가 없는 회차 하나를 섞어 둔다.
@@ -44,7 +67,7 @@ vi.mock('courseMfe/AdminCourseListPage', () => ({
   AdminCourseListPage: () => <div>관리 목록</div>,
 }));
 // down.value가 true인 동안은 불러오기에 실패하고, false가 되면(복구) 정상 화면을 낸다.
-const remote = vi.hoisted(() => ({ down: true, rosterMounts: 0 }));
+const remote = vi.hoisted(() => ({ down: true, panelDown: false, rosterMounts: 0 }));
 vi.mock('courseMfe/AdminCoursePage', () => ({
   get AdminCoursePage() {
     if (remote.down) throw new Error('remote down');
@@ -102,6 +125,7 @@ beforeEach(() => {
   vi.mocked(authApi.login).mockReset();
   vi.mocked(authApi.getMe).mockReset();
   remote.down = true;
+  remote.panelDown = false;
   remote.rosterMounts = 0;
   // 오류 경계가 잡은 오류를 React가 console.error로 남긴다. 테스트 출력만 조용히 한다.
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -119,6 +143,45 @@ describe('shell App 라우트', () => {
     expect(await screen.findByText('과정 목록 화면')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'EduHub 홈' })).toBeInTheDocument();
     expect(screen.getByPlaceholderText('과정명으로 검색')).toBeInTheDocument();
+  });
+
+  it('메인에는 요약·다가오는 회차 슬롯이 들어가고 과정 상세에는 들어가지 않는다', async () => {
+    loginAs(employee);
+    renderWithAuth(<App />, { route: '/' });
+
+    expect(await screen.findByText('내 신청 요약 슬롯')).toBeInTheDocument();
+    expect(await screen.findByText('다가오는 회차 슬롯')).toBeInTheDocument();
+  });
+
+  it('과정 상세에는 요약·다가오는 회차 슬롯이 없다', async () => {
+    loginAs(employee);
+    renderWithAuth(<App />, { route: '/courses/3' });
+
+    await screen.findByText('과정 상세 화면');
+    expect(screen.queryByText('내 신청 요약 슬롯')).not.toBeInTheDocument();
+    expect(screen.queryByText('다가오는 회차 슬롯')).not.toBeInTheDocument();
+  });
+
+  it('보조 슬롯 remote 하나가 실패해도 목록과 다른 슬롯은 남고 오류 안내는 없다', async () => {
+    // lazy는 모듈 전역에 남으므로, 앞선 테스트의 성공 결과를 물려받지 않게 모듈을 새로 불러와 격리한다.
+    vi.resetModules();
+    const rtl = await import('@testing-library/react');
+    const http = await import('@eduhub/http');
+    const { App: FreshApp } = await import('./App');
+    const { renderWithAuth: renderFresh } = await import('./test/render');
+    remote.panelDown = true;
+    http.tokenStore.save('tok-1', employee);
+    vi.mocked(http.authApi.getMe).mockResolvedValue({ data: employee } as never);
+    renderFresh(<FreshApp />, { route: '/' });
+
+    expect(await rtl.screen.findByText('내 신청 요약 슬롯')).toBeInTheDocument();
+    expect(rtl.screen.getByText('과정 목록 화면')).toBeInTheDocument();
+    // 실패가 실제로 경계에 잡혔는지(React가 오류를 console.error로 남김) 기다린 뒤 확인한다.
+    await rtl.waitFor(() => expect(console.error).toHaveBeenCalled());
+    expect(rtl.screen.queryByText('다가오는 회차 슬롯')).not.toBeInTheDocument();
+    expect(
+      rtl.screen.queryByText('화면을 불러오지 못했습니다. 잠시 후 다시 시도하세요.'),
+    ).not.toBeInTheDocument();
   });
 
   it('F5 로그인 상태에서 없는 경로는 /로 이동해 목록을 그린다', async () => {

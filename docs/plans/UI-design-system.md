@@ -70,7 +70,7 @@ T3~T6은 서로 다른 앱이라 파일이 겹치지 않는다(동시에 돌려�
 - `frontend/CLAUDE.md` UI 절: 디자인 규칙 출처를 `UI-design-system.md`·`UI-style-guide.md`로, 테마 위치(`@eduhub/ui` 정의, shell Provider), `ICON` 규칙, 슬롯 조립 예 추가.
 - `docs/design/UI-polish.md` 2장 머리에 "UI-design-system.md 2장으로 대체됨(2026-11-30)" 한 줄.
 - `UI-style-guide.md` 1.8절 내비 폭 240 → 248(시안과 일치, 3장과 모순 해소).
-- 남은 숫자 간격·hex 검사: `grep -rnE "#[0-9A-Fa-f]{6}|\b(m|p)[trblxy]?=\{[0-9]" apps/*/src --include=*.tsx`(테스트 제외, `\b`로 `gap={…}`의 "p=" 오탐 제외) 결과가 비어야 한다.
+- 남은 숫자 간격·hex 검사: `grep -rnE "#[0-9A-Fa-f]{6}|\b(m|p)[trblxy]?=\{[0-9]" apps/*/src --include=*.tsx`(테스트 제외, `\b`로 `gap={…}`의 "p=" 오탐 제외) 결과가 비어야 한다. 허용 예외(2026-11-30 확인): 제목↔설명 `mt={4}`(가이드 1.5), `p={0}`, 테마 키가 없는 시안 고정값(본문 위 28, EmptyState 위아래 48)과 로그인 화면(별도 디자인, D-06)은 이유 주석과 함께 둔다.
 - 전 화면 라이트·다크·375/768/1440 스크린샷 → `docs/design/ui-shots/after/`.
 
 ## 예상 규모

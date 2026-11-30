@@ -56,9 +56,21 @@ const MyEnrollmentsPage = lazyRemote(() =>
   import('enrollmentMfe/MyEnrollmentsPage').then((m) => m.MyEnrollmentsPage),
 );
 const RosterPage = lazyRemote(() => import('enrollmentMfe/RosterPage').then((m) => m.RosterPage));
+const MyEnrollmentSummary = lazyRemote(() =>
+  import('enrollmentMfe/MyEnrollmentSummary').then((m) => m.MyEnrollmentSummary),
+);
+const UpcomingSessionsPanel = lazyRemote(() =>
+  import('enrollmentMfe/UpcomingSessionsPanel').then((m) => m.UpcomingSessionsPanel),
+);
 
-/** remote를 못 불러왔을 때(꺼짐, 네트워크 오류) 그 자리만 안내하고 shell과 다른 remote는 그대로 둔다. */
-class RemoteBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+/**
+ * remote를 못 불러왔을 때(꺼짐, 네트워크 오류) 그 자리만 안내하고 shell과 다른 remote는 그대로 둔다.
+ * quiet이면 안내 없이 아무것도 그리지 않는다(보조 슬롯: 요약·다가오는 회차가 없어도 목록은 보여야 한다).
+ */
+class RemoteBoundary extends Component<
+  { children: ReactNode; quiet?: boolean },
+  { failed: boolean }
+> {
   state = { failed: false };
 
   componentDidCatch() {
@@ -73,6 +85,7 @@ class RemoteBoundary extends Component<{ children: ReactNode }, { failed: boolea
 
   render() {
     if (this.state.failed) {
+      if (this.props.quiet) return null;
       return (
         <Alert color="red" role="alert">
           화면을 불러오지 못했습니다. 잠시 후 다시 시도하세요.
@@ -84,11 +97,11 @@ class RemoteBoundary extends Component<{ children: ReactNode }, { failed: boolea
 }
 
 /** remote 화면 하나를 오류 경계와 로딩 대기로 감싼다. */
-function Remote({ children }: { children: ReactNode }) {
+function Remote({ children, quiet }: { children: ReactNode; quiet?: boolean }) {
   // 같은 구조의 라우트 사이를 이동하면 React가 경계를 재사용해 실패 상태가 남는다. 경로가 바뀌면 새로 만든다.
   const { pathname } = useLocation();
   return (
-    <RemoteBoundary key={pathname}>
+    <RemoteBoundary key={pathname} quiet={quiet}>
       <Suspense fallback={null}>{children}</Suspense>
     </RemoteBoundary>
   );
@@ -121,7 +134,19 @@ export function App() {
           path="/"
           element={
             <Remote>
-              <CourseListPage />
+              {/* course-mfe는 신청을 모른다: 요약·다가오는 회차는 enrollment-mfe 컴포넌트를 슬롯으로 끼운다(UI 설계 4.1). */}
+              <CourseListPage
+                renderSummary={() => (
+                  <Remote quiet>
+                    <MyEnrollmentSummary />
+                  </Remote>
+                )}
+                renderAside={() => (
+                  <Remote quiet>
+                    <UpcomingSessionsPanel />
+                  </Remote>
+                )}
+              />
             </Remote>
           }
         />
