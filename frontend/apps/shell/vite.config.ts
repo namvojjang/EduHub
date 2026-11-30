@@ -34,47 +34,58 @@ const remoteStub: Plugin = {
 
 const isTest = !!process.env.VITEST;
 
-export default defineConfig({
-  plugins: [
-    react(),
-    isTest
-      ? remoteStub
-      : federation({
-          name: 'shell',
-          // remote는 Vite ESM이므로 type: 'module'. 포트는 courseMfe 3001, enrollmentMfe 3002.
-          remotes: {
-            courseMfe: {
-              type: 'module',
-              name: 'courseMfe',
-              entry: 'http://localhost:3001/remoteEntry.js',
+// 한 주소 배포(NFR-06): deploy 모드에서는 remote를 같은 주소의 /mfe/<앱>/ 아래에서 불러온다.
+// 그 외(개발 서버·preview·일반 build)는 지금처럼 localhost:3001/3002.
+export default defineConfig(({ mode }) => {
+  const deploy = mode === 'deploy';
+  const courseEntry = deploy
+    ? '/mfe/course/remoteEntry.js'
+    : 'http://localhost:3001/remoteEntry.js';
+  const enrollmentEntry = deploy
+    ? '/mfe/enrollment/remoteEntry.js'
+    : 'http://localhost:3002/remoteEntry.js';
+  return {
+    plugins: [
+      react(),
+      isTest
+        ? remoteStub
+        : federation({
+            name: 'shell',
+            // remote는 Vite ESM이므로 type: 'module'. 포트는 courseMfe 3001, enrollmentMfe 3002.
+            remotes: {
+              courseMfe: {
+                type: 'module',
+                name: 'courseMfe',
+                entry: courseEntry,
+              },
+              enrollmentMfe: {
+                type: 'module',
+                name: 'enrollmentMfe',
+                entry: enrollmentEntry,
+              },
             },
-            enrollmentMfe: {
-              type: 'module',
-              name: 'enrollmentMfe',
-              entry: 'http://localhost:3002/remoteEntry.js',
-            },
-          },
-          shared,
-          dts: false,
-        }),
-  ],
-  build: {
-    // Module Federation 런타임이 top-level await를 쓰므로 최신 타깃이 필요하다.
-    target: 'esnext',
-  },
-  server: {
-    port: 3000,
-    strictPort: true,
-    // 브라우저가 3000에서 8080을 직접 부르면 CORS로 막히므로, 개발 서버가 /api를 백엔드로 넘긴다.
-    proxy: API_PROXY,
-  },
-  preview: {
-    port: 3000,
-    strictPort: true,
-    proxy: API_PROXY,
-  },
-  test: {
-    environment: 'jsdom',
-    setupFiles: ['./src/test/setup.ts'],
-  },
+            shared,
+            dts: false,
+          }),
+    ],
+    build: {
+      // Module Federation 런타임이 top-level await를 쓰므로 최신 타깃이 필요하다.
+      target: 'esnext',
+    },
+    server: {
+      port: 3000,
+      strictPort: true,
+      // 브라우저가 3000에서 8080을 직접 부르면 CORS로 막히므로, 개발 서버가 /api를 백엔드로 넘긴다.
+      proxy: API_PROXY,
+    },
+    preview: {
+      port: 3000,
+      strictPort: true,
+      proxy: API_PROXY,
+    },
+    test: {
+      environment: 'jsdom',
+      setupFiles: ['./src/test/setup.ts'],
+    },
+  };
 });

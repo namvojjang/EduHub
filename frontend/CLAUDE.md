@@ -20,6 +20,7 @@
 ```bash
 npm test                                  # 전체 워크스페이스 테스트
 npm run build -w apps/shell               # 앱별 빌드 (course-mfe, enrollment-mfe도 같은 모양)
+npm run build:deploy -w apps/<앱>         # 한 주소 배포용 빌드(--mode deploy, NFR-06). remote는 /mfe/<앱>/ 경로로 만든다
 npm run dev:course                        # 3001 (remote 먼저)
 npm run dev:enrollment                    # 3002
 npm run dev:shell                         # 3000 → http://localhost:3000

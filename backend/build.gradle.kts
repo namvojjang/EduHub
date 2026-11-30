@@ -46,6 +46,11 @@ tasks.bootRun {
     systemProperty("spring.profiles.active", System.getenv("SPRING_PROFILES_ACTIVE") ?: "dev")
 }
 
+// NFR-06: 화면 파일은 jar에 넣지 않는다(독립 배포). 실수로 static/을 두어도 포함되지 않게 한다.
+tasks.processResources {
+    exclude("static/**", "public/**")
+}
+
 tasks.test {
     useJUnitPlatform()
 }

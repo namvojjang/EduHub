@@ -46,6 +46,10 @@ public class SecurityConfig {
                     // FR-03: 과정·회차 쓰기는 관리자만
                     .antMatchers("/api/v1/admin/**")
                     .hasRole("ADMIN")
+                    // NFR-06: 화면 파일·화면 주소(/api 밖)는 공개. 아니면 로그인 화면조차 401이 된다.
+                    // 로그인 강제는 shell(RequireAuth)과 /api의 401이 맡고, /api 보호 규칙은 그대로다
+                    .requestMatchers(request -> !request.getRequestURI().startsWith("/api/"))
+                    .permitAll()
                     // NFR-03: 나머지는 로그인 필요
                     .anyRequest()
                     .authenticated())

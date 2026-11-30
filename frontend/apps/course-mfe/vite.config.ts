@@ -20,7 +20,9 @@ const shared = {
 
 const isTest = !!process.env.VITEST;
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // 한 주소 배포(NFR-06): deploy 모드에서만 /mfe 아래 경로로 서비스되도록 자산 경로를 맞춘다.
+  base: mode === 'deploy' ? '/mfe/course/' : '/',
   plugins: [
     react(),
     // 테스트(vitest)에서는 federation 플러그인을 쓰지 않는다(shell과 같음).
@@ -58,4 +60,4 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
   },
-});
+}));
