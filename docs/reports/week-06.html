@@ -1,0 +1,153 @@
+<title>EduHub 6주차 진행 현황</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* 레이아웃: 한 열 보고서 — 핵심 수치 → 요구사항 진척 → 이번 주 변경 → 근거·사용량 → 다음 주 */
+  :root {
+    --bg: #f5f6f8; --surface: #ffffff; --line: #e1e4ea; --fg: #1c2230; --dim: #5f6878;
+    --accent: #3b5bdb; --accent-soft: #e8edfc;
+    --done: #0b7a55; --done-soft: #e3f5ee; --wait: #8a5a00; --wait-soft: #fdf3de; --none: #6b7280; --none-soft: #eef0f3;
+    --font-body: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #14171d; --surface: #1c2029; --line: #2c323e; --fg: #e6e9ef; --dim: #9aa3b2;
+    --accent: #8ea2ff; --accent-soft: #252c48;
+    --done: #4fd1a1; --done-soft: #16322a; --wait: #f2c46d; --wait-soft: #3a2f17; --none: #a3a9b4; --none-soft: #262a33;
+    color-scheme: dark; } }
+  :root[data-theme="dark"] {
+    --bg: #14171d; --surface: #1c2029; --line: #2c323e; --fg: #e6e9ef; --dim: #9aa3b2;
+    --accent: #8ea2ff; --accent-soft: #252c48;
+    --done: #4fd1a1; --done-soft: #16322a; --wait: #f2c46d; --wait-soft: #3a2f17; --none: #a3a9b4; --none-soft: #262a33;
+    color-scheme: dark; }
+  body { background: var(--bg); color: var(--fg); font: 400 15px/1.6 var(--font-body); }
+  .wrap { max-width: 960px; margin: 0 auto; padding-block: 40px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid; gap: 32px; }
+  header { display: grid; gap: 6px; }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; color: var(--dim); font-weight: 600; }
+  h1 { font-size: 30px; line-height: 1.25; margin: 0; text-wrap: balance; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  .sub { color: var(--dim); margin: 0; }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; min-width: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; background: none; border: 0; padding: 0; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 4px; }
+  .kpi .v { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .kpi .v small { font-size: 16px; color: var(--dim); font-weight: 500; }
+  .kpi .l { font-weight: 600; }
+  .src { font-size: 12px; color: var(--dim); }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 12px; color: var(--dim); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .done { background: var(--done-soft); color: var(--done); }
+  .wait { background: var(--wait-soft); color: var(--wait); }
+  .none { background: var(--none-soft); color: var(--none); }
+  .changes { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+  .changes li { display: grid; grid-template-columns: 88px 1fr; gap: 12px; align-items: baseline; }
+  .changes .pr { font-family: var(--font-mono); color: var(--accent); font-weight: 500; }
+  .changes b { font-weight: 600; }
+  .changes p { margin: 2px 0 0; color: var(--dim); font-size: 14px; }
+  .bars { display: grid; gap: 8px; }
+  .bar { display: grid; grid-template-columns: 72px 1fr 32px; gap: 10px; align-items: center; font-size: 13px; }
+  .bar .track { height: 10px; background: var(--none-soft); border-radius: 5px; overflow: hidden; }
+  .bar .fill { height: 100%; background: var(--accent); border-radius: 5px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .note { background: var(--wait-soft); color: var(--fg); border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+  ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  footer { color: var(--dim); font-size: 12px; }
+  @media (max-width: 520px) { .changes li { grid-template-columns: 1fr; gap: 2px; } h1 { font-size: 24px; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">EDUHUB · 6주차 진행 현황 · 2026-11-23 ~ 11-30</span>
+    <h1>EduHub 6주차 진행 현황</h1>
+    <p class="sub">사내 교육과정 조회·수강 신청 시스템. 이번 주는 프론트엔드를 마이크로프론트엔드로 나누고, 알림(FR-09)과 팀 플러그인을 더했다.</p>
+  </header>
+
+  <section class="kpis" aria-label="핵심 수치">
+    <div class="kpi"><span class="l">기능 요구사항 완료</span><span class="v">9 <small>/ 9</small></span><span class="src">근거: docs/requirements.md FR-01~09, 병합 PR</span></div>
+    <div class="kpi"><span class="l">이번 주 병합 PR</span><span class="v">15</span><span class="src">근거: GitHub #6~#20 (11-26~11-29 병합)</span></div>
+    <div class="kpi"><span class="l">자동 테스트 통과</span><span class="v">521</span><span class="src">근거: 백엔드 266 + 프론트 255, main(cc72019)에서 실행, 실패 0</span></div>
+  </section>
+
+  <section aria-labelledby="fr">
+    <h2 id="fr">기능 요구사항 진척</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>ID</th><th>요구사항</th><th>상태</th><th>마지막 PR</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">FR-01</td><td>과정 목록·검색</td><td><span class="pill done">완료</span></td><td class="mono">#6 · #19 디자인</td></tr>
+          <tr><td class="mono">FR-02</td><td>과정 상세·회차·남은 자리</td><td><span class="pill done">완료</span></td><td class="mono">#12 남은 자리 수정</td></tr>
+          <tr><td class="mono">FR-03</td><td>관리자 과정·회차 관리</td><td><span class="pill done">완료</span></td><td class="mono">#19 관리 동선</td></tr>
+          <tr><td class="mono">FR-04</td><td>회차 신청, 중복 방지</td><td><span class="pill done">완료</span></td><td class="mono">#11</td></tr>
+          <tr><td class="mono">FR-05</td><td>정원 초과 시 대기·순번</td><td><span class="pill done">완료</span></td><td class="mono">#11</td></tr>
+          <tr><td class="mono">FR-06</td><td>취소 시 대기 1순위 자동 확정</td><td><span class="pill done">완료</span></td><td class="mono">#11</td></tr>
+          <tr><td class="mono">FR-07</td><td>내 신청 내역</td><td><span class="pill done">완료</span></td><td class="mono">#8 · #11</td></tr>
+          <tr><td class="mono">FR-08</td><td>명단·수료 처리</td><td><span class="pill done">완료</span></td><td class="mono">#9 · #13</td></tr>
+          <tr><td class="mono">FR-09</td><td>확정·승급 알림 기록</td><td><span class="pill done">완료</span></td><td class="mono">#15</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="src">남은 결정 사항: D-02 일부(정원 증가 시 자동 승급, 정원 감소 검사)는 미착수.</p>
+  </section>
+
+  <section aria-labelledby="chg">
+    <h2 id="chg">이번 주 주요 변경</h2>
+    <ul class="changes">
+      <li><span class="pr">#14</span><div><b>마이크로프론트엔드 분리</b><p>하나의 앱을 shell(3000) + course-mfe(3001) + enrollment-mfe(3002)로. remote 두 개는 워크트리 세션 2개로 병렬 진행.</p></div></li>
+      <li><span class="pr">#15</span><div><b>FR-09 알림 기록</b><p>교재의 커밋 이후(AFTER_COMMIT)+새 트랜잭션 방식이 동시 요청에서 DB 커넥션을 고갈시키는 것을 재현해, 같은 트랜잭션 커밋 직전(BEFORE_COMMIT) 기록으로 바꿨다.</p></div></li>
+      <li><span class="pr">plugin #1 · #17</span><div><b>팀 플러그인 eduhub-team-kit 1.0.0</b><p>spring-api·fr-start 스킬, implementer·reviewer 에이전트, 포맷 훅을 마켓플레이스 저장소로 옮기고 EduHub의 원본은 정리.</p></div></li>
+      <li><span class="pr">#18</span><div><b>로그인 먼저 (D-06)</b><p>모든 화면·API를 로그인 후로. 로그인 화면은 헤더·메뉴 없는 전체 화면.</p></div></li>
+      <li><span class="pr">#19</span><div><b>화면 디자인 정리</b><p>정적 시안을 먼저 승인받고 구현. 8px 간격 체계, 표 정렬 규칙, 관리 화면 동선.</p></div></li>
+      <li><span class="pr">#20</span><div><b>테스트를 개발 데이터와 분리</b><p>테스트가 개발 DB에 1,138개 과정을 쌓던 문제. 같은 DB의 별도 스키마로 옮기고, 개발 데이터 공간을 쓰면 테스트가 멈추게 했다.</p></div></li>
+    </ul>
+  </section>
+
+  <div class="grid2">
+    <section aria-labelledby="commits">
+      <h2 id="commits">커밋 구성 <span class="src">(병합 제외 60개)</span></h2>
+      <div class="bars">
+        <div class="bar"><span>feat</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="mono">22</span></div>
+        <div class="bar"><span>docs</span><span class="track"><span class="fill" style="width:68%"></span></span><span class="mono">15</span></div>
+        <div class="bar"><span>fix</span><span class="track"><span class="fill" style="width:50%"></span></span><span class="mono">11</span></div>
+        <div class="bar"><span>chore</span><span class="track"><span class="fill" style="width:23%"></span></span><span class="mono">5</span></div>
+        <div class="bar"><span>style</span><span class="track"><span class="fill" style="width:14%"></span></span><span class="mono">3</span></div>
+        <div class="bar"><span>refactor</span><span class="track"><span class="fill" style="width:14%"></span></span><span class="mono">3</span></div>
+        <div class="bar"><span>test</span><span class="track"><span class="fill" style="width:5%"></span></span><span class="mono">1</span></div>
+      </div>
+      <p class="src">근거: git log origin/main --since=2026-11-23 --no-merges. docs가 많은 것은 기능마다 설계명세·구현계획을 먼저 써서다.</p>
+    </section>
+    <section aria-labelledby="usage">
+      <h2 id="usage">사용량과 토큰</h2>
+      <p class="note">/usage 수치: <b>자료 없음</b>. 팀이 터미널 <span class="mono">/usage</span>로 확인해 회고 메모에 적는다.</p>
+      <ul class="plain">
+        <li>병렬 세션은 사용량이 각각 쌓였다(T2·T3 워크트리, 로그인 먼저, 디자인 시스템). 5시간 한도에 두 번 걸렸다.</li>
+        <li>아낀 방법: 검토·조사는 서브에이전트에 맡겨 메인 맥락에 파일 내용을 쌓지 않았다. 공통 스킬·에이전트를 플러그인으로 옮겨 상시 비용은 약 98토큰.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section aria-labelledby="next">
+    <h2 id="next">남은 일과 다음 주</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>항목</th><th>상태</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td>한 주소 배포(6회차 Step 4)</td><td><span class="pill wait">검토 중</span></td><td>run/web 서비스, 배포·롤백 스크립트. 브라우저 N1~N6 통과, 롤백 캐시 버그를 찾아 고침</td></tr>
+          <tr><td>디자인 시스템(토큰·컴포넌트)</td><td><span class="pill wait">진행 중</span></td><td>별도 세션, T1 검토 단계</td></tr>
+          <tr><td>과정 카드 요약(설명·다음 회차)</td><td><span class="pill none">미착수</span></td><td>목록 API 필드 추가 필요</td></tr>
+          <tr><td>개발 DB의 테스트 데이터 정리</td><td><span class="pill none">미착수</span></td><td>일회용 SQL 준비됨, 사람이 실행</td></tr>
+          <tr><td>7주차: CI/CD, 환경 분리, 런북</td><td><span class="pill none">다음 주</span></td><td>한 주소 배포 구성 위에 자동 배포</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>개발·테스트 결과만 사용. 실명·사번·접속 정보·운영 데이터 없음. 기준 정보는 저장소(docs/requirements.md, git log, 테스트 출력)에 있다.</footer>
+</div>
