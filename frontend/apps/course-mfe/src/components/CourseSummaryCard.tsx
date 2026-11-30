@@ -41,8 +41,12 @@ export function CourseSummaryCard({ category, sessions }: Props) {
           <StatItem label="가장 빠른 일정" value={formatMonthDayWeekday(summary.earliestStartAt)} />
           <Divider orientation="vertical" visibleFrom="sm" />
           <StatItem
-            label="남은 자리 (전체)"
-            value={`${summary.remainingTotal} / ${summary.capacityTotal}`}
+            label="남은 자리 (모집 중)"
+            value={
+              summary.remainingTotal === null
+                ? '–'
+                : `${summary.remainingTotal} / ${summary.capacityTotal}`
+            }
           />
           <Divider orientation="vertical" visibleFrom="sm" />
           <StatItem label="주 장소" value={summary.mainPlace ?? '-'} />

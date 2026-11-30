@@ -52,44 +52,25 @@ interface CourseListPageProps {
 
 /** 과정 목록 화면 (FR-01). 검색어는 URL의 keyword가 기준이다. */
 export function CourseListPage({ renderSummary, renderAside }: CourseListPageProps) {
-  const [searchParams] = useSearchParams();
-  const keyword = (searchParams.get('keyword') ?? '').trim();
-  // 보기 방식은 검색어가 바뀌어도 유지한다.
-  const [view, setView] = useState<ViewMode>('card');
-
-  // key={keyword}: 검색어가 바뀌면 안쪽을 새로 마운트해 page·category·size가 처음 값으로 돌아간다.
-  // (검색어마다 페이지를 따로 기억하다 옛 페이지가 되살아나는 것도 막는다.)
-  return (
-    <CourseListView
-      key={keyword}
-      keyword={keyword}
-      view={view}
-      onViewChange={setView}
-      renderSummary={renderSummary}
-      renderAside={renderAside}
-    />
-  );
-}
-
-interface CourseListViewProps extends CourseListPageProps {
-  keyword: string;
-  view: ViewMode;
-  onViewChange: (view: ViewMode) => void;
-}
-
-function CourseListView({
-  keyword,
-  view,
-  onViewChange,
-  renderSummary,
-  renderAside,
-}: CourseListViewProps) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const keyword = (searchParams.get('keyword') ?? '').trim();
+  // 보기 방식은 검색어가 바뀌어도 유지한다.
+  const [view, onViewChange] = useState<ViewMode>('card');
   const [category, setCategory] = useState('');
   // page는 훅에 넘기는 값이라 0부터. 화면의 Pagination에는 +1해서 보여 준다.
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(20);
+
+  // 검색어가 바뀌면 page·category·size를 처음 값으로 돌린다(렌더 중 상태 초기화).
+  // key={keyword}로 다시 마운트하면 슬롯(다른 remote 컴포넌트)까지 재마운트·재조회되므로 쓰지 않는다.
+  const [prevKeyword, setPrevKeyword] = useState(keyword);
+  if (prevKeyword !== keyword) {
+    setPrevKeyword(keyword);
+    setCategory('');
+    setPage(0);
+    setSize(20);
+  }
 
   const { data, loading, error } = useCourses({ keyword, category, page, size });
 
@@ -112,9 +93,10 @@ function CourseListView({
   const from = total === 0 ? 0 : page * size + 1;
   const to = Math.min((page + 1) * size, total);
   const hasFilter = keyword !== '' || category !== '';
-  // 표 보기는 aside를 숨긴다(카드 그리드 옆 자리이므로 카드 보기에서만 호출)
-  const aside = view === 'card' ? renderAside?.() : undefined;
-  const cardCols = aside ? { base: 1, sm: 2 } : { base: 1, sm: 2, lg: 3 };
+  // 슬롯은 보기·검색어와 상관없이 항상 같은 자리에 렌더해 재마운트를 막는다(표 보기에서는 display none으로 숨김).
+  const summary = renderSummary?.();
+  const aside = renderAside?.();
+  const cardCols = aside && view === 'card' ? { base: 1, sm: 2 } : { base: 1, sm: 2, lg: 3 };
 
   const cards = (
     <div
@@ -259,7 +241,7 @@ function CourseListView({
         }
       />
 
-      {renderSummary?.()}
+      {summary}
 
       <Group justify="space-between" wrap="wrap">
         <Chip.Group
@@ -296,11 +278,19 @@ function CourseListView({
 
       {error && <Alert color="red">과정 목록을 불러오지 못했습니다. ({error.message})</Alert>}
 
-      {aside ? (
-        // 왼쪽 카드 그리드 + 오른쪽 고정 폭 aside(모바일에서는 아래로)
+      {renderAside ? (
+        // 왼쪽 카드 그리드(또는 표) + 오른쪽 고정 폭 aside(모바일에서는 아래로)
         <Flex gap="lg" direction={{ base: 'column', md: 'row' }} align="flex-start">
-          <Box style={{ flex: 1, minWidth: 0, width: '100%' }}>{cards}</Box>
-          <Box w={{ base: '100%', md: ASIDE_WIDTH }} style={{ flexShrink: 0 }}>
+          <Box style={{ flex: 1, minWidth: 0, width: '100%' }}>
+            {view === 'card' ? cards : tableView}
+          </Box>
+          {/* 내용이 비면(remote 실패로 null) :empty로 열을 숨긴다. 한계: 카드 열 수(2열)는 그대로다. */}
+          <style>{'.eduhub-list-aside:empty{display:none}'}</style>
+          <Box
+            className="eduhub-list-aside"
+            w={{ base: '100%', md: ASIDE_WIDTH }}
+            style={{ flexShrink: 0, display: view === 'card' ? undefined : 'none' }}
+          >
             {aside}
           </Box>
         </Flex>

@@ -15,13 +15,30 @@ describe('CourseSummaryCard', () => {
             place: '본사',
             capacity: 20,
             remainingSeats: 12,
+            status: 'RECRUITING',
           },
-          { id: 2, startAt: '2099-12-15T13:00:00', place: '본사', capacity: 30, remainingSeats: 2 },
+          {
+            id: 2,
+            startAt: '2099-12-15T13:00:00',
+            place: '본사',
+            capacity: 30,
+            remainingSeats: 2,
+            status: 'RECRUITING',
+          },
+          {
+            id: 3,
+            startAt: '2099-12-20T13:00:00',
+            place: '본사',
+            capacity: 10,
+            remainingSeats: 0,
+            status: 'CLOSED',
+          },
         ]}
       />,
     );
 
-    expect(screen.getByText('2개')).toBeInTheDocument();
+    expect(screen.getByText('3개')).toBeInTheDocument();
+    expect(screen.getByText('남은 자리 (모집 중)')).toBeInTheDocument();
     expect(screen.getByText('12월 1일 (화)')).toBeInTheDocument();
     expect(screen.getByText('14 / 50')).toBeInTheDocument();
     expect(screen.getByText('본사')).toBeInTheDocument();
@@ -32,7 +49,7 @@ describe('CourseSummaryCard', () => {
     renderWithProviders(<CourseSummaryCard category="알 수 없음" sessions={[]} />);
 
     expect(screen.getByText('0개')).toBeInTheDocument();
-    expect(screen.getByText('0 / 0')).toBeInTheDocument();
+    expect(screen.getByText('–')).toBeInTheDocument();
     expect(screen.getAllByText('-')).toHaveLength(2);
     expect(screen.getByTestId('course-cover')).toHaveAttribute('data-cover', 'common');
   });

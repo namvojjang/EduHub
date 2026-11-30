@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react';
+import { useEffect } from 'react';
 import type { ComponentProps } from 'react';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -348,17 +349,44 @@ describe('CourseListPage', () => {
     expect(follows(card, aside)).toBe(true);
   });
 
-  it('표 보기에서는 aside가 사라지고 카드 보기로 돌아오면 다시 보인다', () => {
+  it('표 보기에서는 aside가 보이지 않고 카드 보기로 돌아오면 다시 보인다', () => {
     useCoursesMock.mockReturnValue(twoCourses);
 
     renderPage('/', { renderAside: () => <div data-testid="aside">옆 슬롯</div> });
-    expect(screen.getByTestId('aside')).toBeInTheDocument();
+    expect(screen.getByTestId('aside')).toBeVisible();
 
     fireEvent.click(screen.getByText('표'));
-    expect(screen.queryByTestId('aside')).not.toBeInTheDocument();
+    expect(screen.getByTestId('aside')).not.toBeVisible();
 
     fireEvent.click(screen.getByText('카드'));
-    expect(screen.getByTestId('aside')).toBeInTheDocument();
+    expect(screen.getByTestId('aside')).toBeVisible();
+  });
+
+  it('검색어·보기 방식이 바뀌어도 슬롯은 다시 마운트되지 않고, 검색어가 바뀌면 분류가 초기화된다', () => {
+    useCoursesMock.mockReturnValue(twoCourses);
+    let summaryMounts = 0;
+    let asideMounts = 0;
+    function Counter({ id, kind }: { id: string; kind: 'summary' | 'aside' }) {
+      useEffect(() => {
+        if (kind === 'summary') summaryMounts += 1;
+        else asideMounts += 1;
+      }, [kind]);
+      return <div data-testid={id}>슬롯</div>;
+    }
+
+    renderPage('/', {
+      renderSummary: () => <Counter id="summary" kind="summary" />,
+      renderAside: () => <Counter id="aside" kind="aside" />,
+    });
+    fireEvent.click(screen.getByLabelText('데이터'));
+    fireEvent.click(screen.getByText('검색 a'));
+    fireEvent.click(screen.getByText('검색 b'));
+    fireEvent.click(screen.getByText('표'));
+    fireEvent.click(screen.getByText('카드'));
+
+    expect(summaryMounts).toBe(1);
+    expect(asideMounts).toBe(1);
+    expect(screen.getByLabelText('전체')).toBeChecked();
   });
 
   it('슬롯을 넘기지 않으면 요약·aside 없이 기존처럼 목록만 보인다', () => {

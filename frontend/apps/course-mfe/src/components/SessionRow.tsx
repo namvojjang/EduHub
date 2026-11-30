@@ -85,7 +85,12 @@ export function SessionRow({
             </Text>
           </Group>
         </Group>
-        <Progress value={filled} color={color} size={6} aria-label="신청 현황" />
+        <Progress
+          value={filled}
+          color={color}
+          size={6}
+          aria-label={`${formatDateTime(startAt)} 회차 신청 현황`}
+        />
       </Box>
 
       {action}
