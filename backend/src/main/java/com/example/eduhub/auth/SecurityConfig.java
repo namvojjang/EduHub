@@ -13,10 +13,18 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.firewall.HttpStatusRequestRejectedHandler;
+import org.springframework.security.web.firewall.RequestRejectedHandler;
 
 /** 접근 규칙(NFR-03, FR-03). 위에서부터 첫 일치가 적용되므로 순서를 바꾸지 않는다. Spring Security 5.7이라 antMatchers를 쓴다. */
 @Configuration
 public class SecurityConfig {
+
+  /** 로그인 없이 받는 화면 파일과 화면 주소(NFR-06). shell 라우트(App.tsx)를 추가하면 여기와 SpaForwardController를 함께 고친다. */
+  private static final String[] SCREEN_PATHS = {
+    "/", "/index.html", "/*.js", "/assets/**", "/mfe/**",
+    "/login", "/courses", "/courses/**", "/my/**", "/admin/**"
+  };
 
   @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityErrorHandlers handlers)
@@ -46,6 +54,15 @@ public class SecurityConfig {
                     // FR-03: 과정·회차 쓰기는 관리자만
                     .antMatchers("/api/v1/admin/**")
                     .hasRole("ADMIN")
+                    // NFR-06: 화면 파일·화면 주소만 허용 목록으로 공개한다. 아니면 로그인 화면조차 401이 된다.
+                    // antMatchers는 디코딩된 경로로 비교한다. 원문 URI의 "/api/" 접두 검사는 /%61pi/... 로
+                    // 우회되므로 쓰지 않는다. 화면 경로(/admin/**)는 API(/api/v1/admin/**)와 겹치지 않는다.
+                    // 로그인 강제는 shell(RequireAuth)과 /api의 401이 맡는다
+                    .antMatchers(HttpMethod.GET, SCREEN_PATHS)
+                    .permitAll()
+                    // HEAD도 같게(가용성 점검·링크 확인 도구가 HEAD를 쓴다)
+                    .antMatchers(HttpMethod.HEAD, SCREEN_PATHS)
+                    .permitAll()
                     // NFR-03: 나머지는 로그인 필요
                     .anyRequest()
                     .authenticated())
@@ -76,6 +93,12 @@ public class SecurityConfig {
       CurrentUser.from(jwt); // sub 검증용. 숫자가 아니면 InvalidBearerTokenException
       return converter.convert(jwt);
     };
+  }
+
+  /** 방화벽이 거부한 요청(예: 인코딩된 세미콜론·점)을 500 대신 400으로 응답한다. */
+  @Bean
+  public RequestRejectedHandler requestRejectedHandler() {
+    return new HttpStatusRequestRejectedHandler();
   }
 
   @Bean

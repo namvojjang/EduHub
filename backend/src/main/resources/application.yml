@@ -24,6 +24,8 @@ eduhub:
     # NFR-03, NFR-06: 서명 키는 환경 변수(.env)로만 받는다. 기본값을 두지 않는다. 32바이트 이상.
     secret: ${EDUHUB_JWT_SECRET}
     ttl-minutes: 60
+  # NFR-06: jar 밖 화면 폴더(shell/, mfe/course/, mfe/enrollment/). 빈 값이면 화면 서비스를 끈다(API만).
+  web-root: ${EDUHUB_WEB_ROOT:../run/web}
 
 springdoc:
   swagger-ui:

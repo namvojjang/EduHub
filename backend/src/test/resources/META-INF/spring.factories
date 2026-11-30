@@ -1,0 +1,2 @@
+# 모든 테스트 컨텍스트에서 테스트 DB가 개발 DB와 같은지 먼저 확인한다 (TestDatabaseGuard).
+org.springframework.context.ApplicationContextInitializer=com.example.eduhub.TestDatabaseGuard
