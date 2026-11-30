@@ -41,8 +41,9 @@ export function PageHeader({ breadcrumbs, title, description, meta, actions }: P
           )}
         </Breadcrumbs>
       )}
-      <Group justify="space-between" align="flex-start" wrap="nowrap">
-        <Stack gap={4}>
+      {/* 좁은 화면에서는 동작(버튼·보기 전환)이 제목 아래로 내려간다 */}
+      <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
+        <Stack gap={4} style={{ minWidth: 0, flex: '1 1 280px' }}>
           <Group gap="sm" align="center">
             <Title order={2}>{title}</Title>
             {meta}

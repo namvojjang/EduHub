@@ -53,8 +53,13 @@ export function UpcomingSessionsPanel() {
                     </Text>
                     <Group gap="xs" wrap="nowrap" c="dimmed">
                       <IconClock size={ICON.xs} stroke={ICON.stroke} aria-hidden />
-                      <Text size="xs" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                        {formatDateTime(e.sessionStartAt)}
+                      {/* 날짜는 왼쪽 DateTile에 있으니 시각(HH:mm)만 보여 좁은 패널에서 줄이 넘어가지 않게 한다 */}
+                      <Text
+                        size="xs"
+                        c="dimmed"
+                        style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
+                      >
+                        {formatDateTime(e.sessionStartAt).slice(-5)}
                       </Text>
                       {e.place && (
                         <>

@@ -38,16 +38,17 @@ export function CourseCard({ id, title, category }: CourseCardProps) {
           bg="var(--eduhub-surface-raised)"
           // 라이트·다크 모두 읽히는 분류 글자색(테마 변수)
           c={`var(--mantine-color-${color}-light-color)`}
+          // top/left 스타일 prop은 테마 간격 키를 CSS로 바꾸지 않아 변수로 직접 준다(커버 안 12px)
           pos="absolute"
-          top="sm"
-          left="sm"
+          top="var(--mantine-spacing-sm)"
+          left="var(--mantine-spacing-sm)"
         >
           {category}
         </Badge>
         <Box
           pos="absolute"
-          top="sm"
-          right="sm"
+          top="var(--mantine-spacing-sm)"
+          right="var(--mantine-spacing-sm)"
           w={52}
           h={52}
           bg="var(--eduhub-surface-raised)"
