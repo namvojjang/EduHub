@@ -33,7 +33,8 @@ import org.springframework.web.bind.annotation.RestController;
   SecurityConfig.class,
   SecurityErrorHandlers.class,
   FrontendResourceConfig.class,
-  SpaForwardController.class
+  SpaForwardController.class,
+  FrontendServingTest.FakeApiController.class
 })
 @ActiveProfiles("test")
 class FrontendServingTest {
@@ -140,8 +141,26 @@ class FrontendServingTest {
   void encodedApiPathDoesNotBypassLogin() throws Exception {
     for (String path : new String[] {"/%61pi/v1/courses", "/%61pi/v1/me/enrollments"}) {
       int status = mockMvc.perform(get(URI.create(path))).andReturn().getResponse().getStatus();
-      assertTrue(status == 401 || status == 400, path + " -> " + status);
+      assertTrue(status == 401, path + " -> " + status);
     }
+  }
+
+  @Test
+  void fakeApiIsReachableWithoutEncodingOnlyWhenLoggedIn() throws Exception {
+    // 가짜 컨트롤러가 실제로 등록돼 있음을 증명한다: 로그인하면 200, 아니면 401.
+    // 그래서 위 인코딩 테스트의 401은 "컨트롤러가 없어서"가 아니라 "인증이 막아서"다.
+    mockMvc
+        .perform(get("/api/v1/courses").with(com.example.eduhub.TestAuth.as(1L, "EMPLOYEE")))
+        .andExpect(status().isOk())
+        .andExpect(content().string("secret"));
+    mockMvc.perform(get("/api/v1/courses")).andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void headIsAllowedOnScreenFiles() throws Exception {
+    mockMvc
+        .perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head("/"))
+        .andExpect(status().isOk());
   }
 
   /** 배포 스크립트가 남기는 .prev/.broken/.new 폴더는 서비스하지 않는다. */

@@ -4,7 +4,7 @@
 param(
     [Parameter(Mandatory = $true)][ValidateSet('shell', 'course-mfe', 'enrollment-mfe')][string]$App,
     [string]$Source,                                   # 기본: frontend\apps\<App>\dist
-    [string]$WebRoot,                                  # 기본: 프로젝트 루트의 runweb (운영에서는 웹 서버(nginx 등)의 폴더)
+    [string]$WebRoot,                                  # 기본: 프로젝트 루트의 run\web (운영에서는 웹 서버(nginx 등)의 폴더)
     [switch]$Rollback
 )
 $ErrorActionPreference = 'Stop'
