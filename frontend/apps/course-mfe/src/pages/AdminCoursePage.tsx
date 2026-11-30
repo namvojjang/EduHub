@@ -1,24 +1,35 @@
 import type { CourseRequest, SessionRequest, SessionResponse } from '@eduhub/api-client';
 import {
+  categoryColor,
+  col,
+  COURSE_STATUS_COLOR,
+  COURSE_STATUS_LABEL,
+  dataTableProps,
+  EmptyState,
+  formatDateTime,
+  ICON,
+  PageHeader,
+  Panel,
+  SESSION_STATUS_COLOR,
+  SESSION_STATUS_LABEL,
+} from '@eduhub/ui';
+import { getErrorMessage } from '@eduhub/http';
+import {
   ActionIcon,
   Alert,
-  Anchor,
   Badge,
-  Breadcrumbs,
   Button,
-  Card,
-  Container,
   Group,
   Menu,
   Skeleton,
   Stack,
   Table,
   Text,
-  Title,
 } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import {
+  IconCalendar,
   IconCalendarOff,
   IconDots,
   IconPencil,
@@ -28,19 +39,11 @@ import {
 } from '@tabler/icons-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getErrorMessage } from '@eduhub/http';
 import { CourseFormDialog } from '../components/CourseFormDialog';
-import { col, dataTableProps, EmptyState, formatDateTime } from '@eduhub/ui';
-import { PageHeader } from '../components/PageHeader';
+import { CourseSummaryCard } from '../components/CourseSummaryCard';
 import { SessionFormDialog } from '../components/SessionFormDialog';
-import { categoryColor } from '../constants/categories';
-import {
-  COURSE_STATUS_COLOR,
-  COURSE_STATUS_LABEL,
-  SESSION_STATUS_COLOR,
-  SESSION_STATUS_LABEL,
-} from '../constants/statusLabels';
 import { useCourseAdminActions } from '../hooks/useCourseAdminActions';
+import { sortSessionsByStart } from '../lib/summarizeSessions';
 import { useCourseDetail } from '../hooks/useCourseDetail';
 
 type SessionDialog = { mode: 'create' } | { mode: 'edit'; session: SessionResponse } | null;
@@ -78,7 +81,7 @@ export function AdminCoursePage() {
   );
 
   const isOpen = data?.status === 'OPEN';
-  const sessions = data?.sessions ?? [];
+  const sessions = sortSessionsByStart(data?.sessions ?? []);
   const color = categoryColor(data?.category);
 
   const handleCourseSubmit = async (body: CourseRequest) => {
@@ -126,7 +129,7 @@ export function AdminCoursePage() {
   };
 
   return (
-    <Container size="lg" py="md">
+    <Stack gap="lg">
       {data ? (
         <PageHeader
           breadcrumbs={[
@@ -136,11 +139,9 @@ export function AdminCoursePage() {
           title={data.title ?? '과정 정보'}
           meta={
             <Group gap="xs">
-              <Badge variant="light" color={color}>
-                {data.category}
-              </Badge>
+              <Badge color={color}>{data.category}</Badge>
               {data.status && (
-                <Badge variant="light" color={COURSE_STATUS_COLOR[data.status] ?? 'gray'}>
+                <Badge color={COURSE_STATUS_COLOR[data.status] ?? 'gray'}>
                   {COURSE_STATUS_LABEL[data.status] ?? data.status}
                 </Badge>
               )}
@@ -150,7 +151,7 @@ export function AdminCoursePage() {
           actions={
             <Button
               variant="default"
-              leftSection={<IconPencil size={16} />}
+              leftSection={<IconPencil size={ICON.sm} stroke={ICON.stroke} />}
               onClick={() => setCourseDialogOpen(true)}
             >
               과정 정보 수정
@@ -158,25 +159,21 @@ export function AdminCoursePage() {
           }
         />
       ) : (
-        <Breadcrumbs mb="xl">
-          <Anchor component={Link} to="/admin/courses" size="sm">
-            과정 관리
-          </Anchor>
-          <Text size="sm" c="dimmed" aria-current="page">
-            과정 정보
-          </Text>
-        </Breadcrumbs>
+        <PageHeader
+          breadcrumbs={[{ label: '과정 관리', to: '/admin/courses' }, { label: '과정 정보' }]}
+          title="과정 정보"
+        />
       )}
 
       {loading && !data && (
         <Stack role="status" aria-label="불러오는 중" aria-busy="true" gap="md">
-          <Skeleton height={160} radius="lg" />
+          <Skeleton height={136} radius="lg" />
           <Skeleton height={200} radius="lg" />
         </Stack>
       )}
       {notFound && (
         <EmptyState
-          icon={<IconSearchOff size={28} />}
+          icon={<IconSearchOff size={ICON.lg} stroke={ICON.stroke} />}
           title="과정을 찾을 수 없습니다."
           action={
             <Button component={Link} to="/admin/courses" variant="default">
@@ -185,29 +182,22 @@ export function AdminCoursePage() {
           }
         />
       )}
-      {error && (
-        <Alert color="red" mb="md">
-          과정 정보를 불러오지 못했습니다. ({error.message})
-        </Alert>
-      )}
+      {error && <Alert color="red">과정 정보를 불러오지 못했습니다. ({error.message})</Alert>}
       {actionError && (
-        <Alert color="red" mb="md" withCloseButton onClose={() => setActionError(null)}>
+        <Alert color="red" withCloseButton onClose={() => setActionError(null)}>
           {actionError}
         </Alert>
       )}
 
       {data && (
         <>
-          {/* 시안 ②: 회차 섹션 = 카드 안에 머리("회차 n개" + 회차 추가)와 표 */}
-          <Card withBorder radius="lg" shadow="xs" padding={0}>
-            <Group justify="space-between" p="lg" pb="md">
-              <Group gap="xs" align="baseline">
-                <Title order={3}>회차</Title>
-                <Text fz="sm" c="dimmed">
-                  {`${sessions.length}개`}
-                </Text>
-              </Group>
-              {/* 종료된 과정에는 회차를 추가할 수 없다 (D-02). */}
+          <CourseSummaryCard category={data.category} sessions={sessions} />
+          <Panel
+            title="회차"
+            description={`${sessions.length}개`}
+            icon={<IconCalendar size={ICON.lg} stroke={ICON.stroke} />}
+            action={
+              // 종료된 과정에는 회차를 추가할 수 없다 (D-02).
               <Group gap="sm">
                 {!isOpen && (
                   <Text size="sm" c="dimmed">
@@ -215,16 +205,20 @@ export function AdminCoursePage() {
                   </Text>
                 )}
                 <Button
-                  leftSection={<IconPlus size={16} />}
+                  leftSection={<IconPlus size={ICON.sm} stroke={ICON.stroke} />}
                   disabled={!isOpen}
                   onClick={() => setSessionDialog({ mode: 'create' })}
                 >
                   회차 추가
                 </Button>
               </Group>
-            </Group>
+            }
+          >
             {sessions.length === 0 ? (
-              <EmptyState icon={<IconCalendarOff size={28} />} title="등록된 회차가 없습니다." />
+              <EmptyState
+                icon={<IconCalendarOff size={ICON.lg} stroke={ICON.stroke} />}
+                title="등록된 회차가 없습니다."
+              />
             ) : (
               <Table.ScrollContainer minWidth={880}>
                 <Table {...dataTableProps} aria-label="회차 관리 목록">
@@ -242,20 +236,17 @@ export function AdminCoursePage() {
                     </Table.Tr>
                   </Table.Thead>
                   <Table.Tbody>
-                    {sessions.map((session) => {
+                    {sessions.map((session, index) => {
                       const completed = session.status === 'COMPLETED';
                       return (
-                        <Table.Tr key={session.id}>
+                        <Table.Tr key={session.id ?? `session-${index}`}>
                           <Table.Td {...col.date}>{formatDateTime(session.startAt)}</Table.Td>
                           <Table.Td {...col.text}>{session.place}</Table.Td>
                           <Table.Td {...col.num}>{session.capacity}</Table.Td>
                           <Table.Td {...col.num}>{session.remainingSeats ?? '–'}</Table.Td>
                           <Table.Td {...col.status}>
                             {session.status ? (
-                              <Badge
-                                variant="light"
-                                color={SESSION_STATUS_COLOR[session.status] ?? 'gray'}
-                              >
+                              <Badge color={SESSION_STATUS_COLOR[session.status] ?? 'gray'}>
                                 {SESSION_STATUS_LABEL[session.status] ?? session.status}
                               </Badge>
                             ) : (
@@ -270,7 +261,11 @@ export function AdminCoursePage() {
                                 to={`/admin/sessions/${session.id}/roster`}
                                 size="xs"
                                 variant={completed ? 'light' : 'default'}
-                                leftSection={completed ? <IconUsers size={14} /> : undefined}
+                                leftSection={
+                                  completed ? (
+                                    <IconUsers size={ICON.sm} stroke={ICON.stroke} />
+                                  ) : undefined
+                                }
                                 aria-label={`${formatDateTime(session.startAt)} 회차 ${completed ? '명단·수료' : '명단'}`}
                               >
                                 {completed ? '명단·수료' : '명단'}
@@ -283,11 +278,10 @@ export function AdminCoursePage() {
                               <Menu position="bottom-end" withinPortal>
                                 <Menu.Target>
                                   <ActionIcon
-                                    variant="subtle"
                                     color="gray"
                                     aria-label={`${formatDateTime(session.startAt)} 회차 작업`}
                                   >
-                                    <IconDots size={18} />
+                                    <IconDots size={ICON.md} stroke={ICON.stroke} />
                                   </ActionIcon>
                                 </Menu.Target>
                                 <Menu.Dropdown>
@@ -318,7 +312,7 @@ export function AdminCoursePage() {
                 </Table>
               </Table.ScrollContainer>
             )}
-          </Card>
+          </Panel>
         </>
       )}
 
@@ -334,6 +328,6 @@ export function AdminCoursePage() {
         onClose={() => setSessionDialog(null)}
         onSubmit={handleSessionSubmit}
       />
-    </Container>
+    </Stack>
   );
 }

@@ -1,48 +1,12 @@
 import { Badge, Box, Button, Card, Group, Text } from '@mantine/core';
-import { categoryColor, ICON } from '@eduhub/ui';
-import {
-  IconBooks,
-  IconChartBar,
-  IconMessageCircle,
-  IconSchool,
-  IconUsers,
-} from '@tabler/icons-react';
-import type { ReactNode } from 'react';
+import { categoryColor } from '@eduhub/ui';
 import { Link } from 'react-router-dom';
+import { categoryIcon, coverKey } from '../lib/categoryVisual';
 
 interface CourseCardProps {
   id?: number; // 생성된 API 타입이 모두 선택값이라 그대로 받는다
   title?: string;
   category?: string;
-}
-
-// 분류 → 커버 그라데이션 키(--eduhub-cover-{key}-a/-b). 그 밖의 분류는 공통 색을 쓴다.
-const COVER_KEY: Record<string, string> = {
-  개발: 'dev',
-  데이터: 'data',
-  리더십: 'lead',
-  직무공통: 'common',
-};
-
-function coverKey(category?: string): string {
-  return (category && COVER_KEY[category]) || 'common';
-}
-
-function categoryIcon(category?: string): ReactNode {
-  // 26은 ICON 규격 밖 값: 시안의 52px 타일 안 아이콘 크기
-  const props = { size: 26, stroke: ICON.stroke };
-  switch (category) {
-    case '개발':
-      return <IconBooks {...props} />;
-    case '데이터':
-      return <IconChartBar {...props} />;
-    case '리더십':
-      return <IconUsers {...props} />;
-    case '직무공통':
-      return <IconMessageCircle {...props} />;
-    default:
-      return <IconSchool {...props} />;
-  }
 }
 
 // 과정 목록의 카드 한 장(시안 ①): 분류 그라데이션 커버(분류 배지 + 아이콘 타일) + 제목 + "자세히".
@@ -97,7 +61,8 @@ export function CourseCard({ id, title, category }: CourseCardProps) {
             justifyContent: 'center',
           }}
         >
-          {categoryIcon(category)}
+          {/* 26은 ICON 규격 밖 값: 시안의 52px 타일 안 아이콘 크기 */}
+          {categoryIcon(category, 26)}
         </Box>
       </Box>
       {/* 본문 여백 16/20/18/20: 스타일 가이드 값(테마 간격 키와 맞지 않아 그대로 씀) */}

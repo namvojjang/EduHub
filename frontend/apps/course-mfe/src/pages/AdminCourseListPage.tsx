@@ -1,15 +1,26 @@
 import type { AdminCourseSummaryResponse, CourseRequest } from '@eduhub/api-client';
 import {
+  categoryColor,
+  col,
+  COURSE_STATUS_COLOR,
+  COURSE_STATUS_LABEL,
+  dataTableProps,
+  EmptyState,
+  ICON,
+  PageHeader,
+  Panel,
+  tableLinkProps,
+} from '@eduhub/ui';
+import { getErrorMessage } from '@eduhub/http';
+import {
   ActionIcon,
   Alert,
   Anchor,
   Badge,
   Button,
-  Container,
   Group,
   Menu,
   Pagination,
-  Paper,
   Select,
   Skeleton,
   Stack,
@@ -22,12 +33,7 @@ import { notifications } from '@mantine/notifications';
 import { IconBooks, IconDots, IconPlus, IconSearch, IconSearchOff } from '@tabler/icons-react';
 import { FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getErrorMessage } from '@eduhub/http';
 import { CourseFormDialog } from '../components/CourseFormDialog';
-import { col, dataTableProps, EmptyState, tableLinkProps } from '@eduhub/ui';
-import { PageHeader } from '../components/PageHeader';
-import { categoryColor } from '../constants/categories';
-import { COURSE_STATUS_COLOR, COURSE_STATUS_LABEL } from '../constants/statusLabels';
 import { useAdminCourses } from '../hooks/useAdminCourses';
 import { useCourseAdminActions } from '../hooks/useCourseAdminActions';
 
@@ -95,55 +101,58 @@ export function AdminCourseListPage() {
   const totalPages = Math.max(1, Math.ceil(total / size));
   const from = total === 0 ? 0 : page * size + 1;
   const to = Math.min((page + 1) * size, total);
+  const filtering = keyword !== '';
 
   return (
-    <Container size="lg" py="md">
+    <Stack gap="lg">
       <PageHeader
         breadcrumbs={[{ label: '홈', to: '/' }, { label: '과정 관리' }]}
         title="과정 관리"
         description="교육과정을 등록하고 종료하며, 회차는 과정별 관리 화면에서 다룹니다."
         actions={
-          <Button leftSection={<IconPlus size={16} />} onClick={() => setCreateOpen(true)}>
+          <Button
+            leftSection={<IconPlus size={ICON.sm} stroke={ICON.stroke} />}
+            onClick={() => setCreateOpen(true)}
+          >
             과정 등록
           </Button>
         }
       />
 
-      <Paper withBorder radius="lg" shadow="xs" p="lg" mb="xl">
-        <form onSubmit={handleSearch}>
-          <Group wrap="wrap" align="flex-end">
-            <TextInput
-              label="과정명 검색"
-              leftSection={<IconSearch size={16} />}
-              value={keywordInput}
-              onChange={(e) => setKeywordInput(e.currentTarget.value)}
-              style={{ flex: 1, minWidth: 200 }}
-            />
-            <Button type="submit" variant="default">
-              검색
-            </Button>
-          </Group>
-        </form>
-      </Paper>
+      {/* 상태 칩은 없다: 관리자 목록 API에 상태 조건이 없다. 목록 API를 확장할 때 추가한다. */}
+      <Group justify="space-between" wrap="wrap">
+        <Group wrap="wrap" gap="sm">
+          <form onSubmit={handleSearch}>
+            <Group gap="sm" wrap="nowrap">
+              <TextInput
+                aria-label="과정명 검색"
+                placeholder="과정명 검색"
+                leftSection={<IconSearch size={ICON.sm} stroke={ICON.stroke} />}
+                value={keywordInput}
+                onChange={(e) => setKeywordInput(e.currentTarget.value)}
+                w={{ base: 200, sm: 280 }}
+              />
+              <Button type="submit" variant="default">
+                검색
+              </Button>
+            </Group>
+          </form>
+        </Group>
+        {!loading && !error && (
+          <Text size="sm" c="dimmed">
+            {`전체 ${total}개`}
+          </Text>
+        )}
+      </Group>
 
-      {error && (
-        <Alert color="red" mb="md">
-          과정 목록을 불러오지 못했습니다. ({error.message})
-        </Alert>
-      )}
+      {error && <Alert color="red">과정 목록을 불러오지 못했습니다. ({error.message})</Alert>}
       {actionError && (
-        <Alert color="red" mb="md" withCloseButton onClose={() => setActionError(null)}>
+        <Alert color="red" withCloseButton onClose={() => setActionError(null)}>
           {actionError}
         </Alert>
       )}
 
-      {!loading && !error && (
-        <Text size="sm" c="dimmed" mb="md">
-          {`전체 ${total}개`}
-        </Text>
-      )}
-
-      <Paper withBorder radius="lg" shadow="xs" mb="md">
+      <Panel title="과정 목록" icon={<IconBooks size={ICON.lg} stroke={ICON.stroke} />}>
         {loading ? (
           <Stack role="status" aria-label="불러오는 중" aria-busy="true" gap="sm" p="md">
             {Array.from({ length: 5 }, (_, i) => (
@@ -152,10 +161,16 @@ export function AdminCourseListPage() {
           </Stack>
         ) : courses.length === 0 ? (
           !error &&
-          (keyword ? (
-            <EmptyState icon={<IconSearchOff size={28} />} title="조건에 맞는 과정이 없습니다." />
+          (filtering ? (
+            <EmptyState
+              icon={<IconSearchOff size={ICON.lg} stroke={ICON.stroke} />}
+              title="조건에 맞는 과정이 없습니다."
+            />
           ) : (
-            <EmptyState icon={<IconBooks size={28} />} title="등록된 과정이 없습니다." />
+            <EmptyState
+              icon={<IconBooks size={ICON.lg} stroke={ICON.stroke} />}
+              title="등록된 과정이 없습니다."
+            />
           ))
         ) : (
           <Table.ScrollContainer minWidth={560}>
@@ -171,8 +186,8 @@ export function AdminCourseListPage() {
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
-                {courses.map((course) => (
-                  <Table.Tr key={course.id}>
+                {courses.map((course, index) => (
+                  <Table.Tr key={course.id ?? `row-${index}`}>
                     <Table.Td {...col.text}>
                       {/* 과정 이름이 상세(회차·명단) 링크다. id가 없으면 이동할 곳이 없어 글자만 보인다. */}
                       {course.id != null ? (
@@ -188,13 +203,11 @@ export function AdminCourseListPage() {
                       )}
                     </Table.Td>
                     <Table.Td {...col.status}>
-                      <Badge variant="light" color={categoryColor(course.category)}>
-                        {course.category}
-                      </Badge>
+                      <Badge color={categoryColor(course.category)}>{course.category}</Badge>
                     </Table.Td>
                     <Table.Td {...col.status}>
                       {course.status ? (
-                        <Badge variant="light" color={COURSE_STATUS_COLOR[course.status] ?? 'gray'}>
+                        <Badge color={COURSE_STATUS_COLOR[course.status] ?? 'gray'}>
                           {COURSE_STATUS_LABEL[course.status] ?? course.status}
                         </Badge>
                       ) : (
@@ -210,12 +223,8 @@ export function AdminCourseListPage() {
                       ) : (
                         <Menu position="bottom-end" withinPortal>
                           <Menu.Target>
-                            <ActionIcon
-                              variant="subtle"
-                              color="gray"
-                              aria-label={`${course.title} 작업`}
-                            >
-                              <IconDots size={18} />
+                            <ActionIcon color="gray" aria-label={`${course.title} 작업`}>
+                              <IconDots size={ICON.md} stroke={ICON.stroke} />
                             </ActionIcon>
                           </Menu.Target>
                           <Menu.Dropdown>
@@ -236,7 +245,7 @@ export function AdminCourseListPage() {
             </Table>
           </Table.ScrollContainer>
         )}
-      </Paper>
+      </Panel>
 
       <Group justify="space-between" wrap="wrap">
         <Text size="sm" c="dimmed">
@@ -264,6 +273,6 @@ export function AdminCourseListPage() {
         onClose={() => setCreateOpen(false)}
         onSubmit={handleCreate}
       />
-    </Container>
+    </Stack>
   );
 }
