@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "두 remote가 함께 쓰는 작은 UI(EmptyState, formatDateTime) (NFR-07)",
+  "description": "세 앱이 함께 쓰는 UI(테마, PageHeader, Panel, 상태표 등) (NFR-07)",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
@@ -11,7 +11,8 @@
   },
   "peerDependencies": {
     "@mantine/core": "^8.3.18",
-    "react": "^18.3.1"
+    "react": "^18.3.1",
+    "react-router-dom": "^6.30.6"
   },
   "devDependencies": {
     "@mantine/core": "^8.3.18",
@@ -25,6 +26,7 @@
     "jsdom": "^25.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.6",
     "typescript": "^5.6.3",
     "vite": "^5.4.11",
     "vitest": "^2.1.8"

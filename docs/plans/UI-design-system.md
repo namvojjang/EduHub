@@ -30,11 +30,12 @@ T3~T6은 서로 다른 앱이라 파일이 겹치지 않는다(동시에 돌려�
 - 완료 후 메인 세션: 전 화면 라이트·다크 스크린샷(변경 전후 비교).
 
 ## T2. `@eduhub/ui` 컴포넌트와 상태표
-- 새로 만듦: `statusLabels.ts`(명세 2.1: COURSE/SESSION/ENROLLMENT 라벨·색, `seatColor(remaining, capacity, status)`, `categoryColor`), `icon.ts`(`ICON`), `Panel.tsx`, `StatCard.tsx`, `StatItem.tsx`, `DateTile.tsx`.
+- 새로 만듦: `statusLabels.ts`(명세 2.1: COURSE/SESSION/ENROLLMENT 라벨·색, `seatColor(remaining, capacity)` — 색은 비율로만, `isSeatsLow(remaining, capacity, status)` — "마감 임박"은 모집 중일 때만(T2 검토에서 확정), `waitingLabel(n)`, `categoryColor`), `icon.ts`(`ICON`), `Panel.tsx`, `StatCard.tsx`, `StatItem.tsx`, `DateTile.tsx`.
 - 이동: `apps/course-mfe/src/components/PageHeader.tsx` → `packages/ui/src/PageHeader.tsx`(규격: 브레드크럼 caption → 8 → 제목+meta+오른쪽 동작 → 4 → 설명). `packages/ui/package.json`에 `react-router-dom` peer 추가.
 - 수정: `EmptyState.tsx` 규격(명세 3장), `index.ts` 내보내기.
 - 각 컴포넌트·`seatColor` 단위 테스트(`renderWithProviders` + `MemoryRouter`).
 - 이 작업에서는 화면 파일을 바꾸지 않는다(기존 import는 T4~T6에서 교체). 단, course-mfe의 기존 PageHeader 파일은 ui 것을 다시 내보내게 바꿔 빌드가 깨지지 않게 한다.
+- 주의(T4~T6 공통): 새 PageHeader는 자체 아래 여백(mb)이 없고 `meta`(배지)가 제목 옆에 온다. 화면마다 바깥 `Stack gap="lg"`(24)로 머리말↔본문 간격을 주고, 제목이 길 때 배지 줄바꿈을 확인한다.
 
 ## T3. shell 뼈대 (`apps/shell/src/layout/AppLayout.tsx` + 테스트)
 - 명세 4.5: 헤더(로고 마크·워드마크·검색 bg/subtle·테마 토글 subtle·구분선·사용자), 내비 248(묶음 라벨, NavLink 아이콘 `ICON.md`·stroke, 맨 아래 안내 카드), 본문 배경·여백 28/32/32/32·최대 폭 1200.
