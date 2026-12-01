@@ -38,9 +38,11 @@ describe('CourseCard', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByTestId('course-cover').getAttribute('style')).toContain(
-      '--eduhub-cover-data-a',
-    );
+    // 오로라 배경: 데이터 바탕색 + 분류색(cyan) 빛, 그 위 유리 도형
+    const coverStyle = screen.getByTestId('course-cover').getAttribute('style');
+    expect(coverStyle).toContain('--eduhub-cover-data-a');
+    expect(coverStyle).toContain('--mantine-color-cyan-4');
+    expect(screen.getByTestId('course-cover-glass')).toBeInTheDocument();
     expect(screen.getByTestId('course-icon-tile').querySelector('svg')).toHaveClass(
       'tabler-icon-chart-bar',
     );

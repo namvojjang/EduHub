@@ -59,6 +59,9 @@ export const eduhubCssVariablesResolver: CSSVariablesResolver = () => ({
     '--eduhub-cover-lead-b': '#FFF0F6',
     '--eduhub-cover-common-a': '#FFF4E6',
     '--eduhub-cover-common-b': '#FFF9DB',
+    // 과정 카드 커버의 유리 도형(반투명 흰 면·테두리)
+    '--eduhub-cover-glass-fill': '#FFFFFF59',
+    '--eduhub-cover-glass-line': '#FFFFFFCC',
   },
   dark: {
     '--eduhub-surface-raised': '#2E2E2E',
@@ -70,5 +73,8 @@ export const eduhubCssVariablesResolver: CSSVariablesResolver = () => ({
     '--eduhub-cover-lead-b': '#3A2230',
     '--eduhub-cover-common-a': '#3A2C1C',
     '--eduhub-cover-common-b': '#36321A',
+    // 다크: 어두운 바탕에서 도드라지지 않게 흰색을 훨씬 옅게
+    '--eduhub-cover-glass-fill': '#FFFFFF0F',
+    '--eduhub-cover-glass-line': '#FFFFFF38',
   },
 });

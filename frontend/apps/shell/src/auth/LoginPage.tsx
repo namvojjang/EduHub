@@ -22,7 +22,9 @@ import {
   IconClockExclamation,
   IconId,
   IconLock,
+  IconSchool,
 } from '@tabler/icons-react';
+import { ICON } from '@eduhub/ui';
 import axios from 'axios';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -156,9 +158,8 @@ export function LoginPage() {
               gradient={{ from: 'indigo', to: 'cyan' }}
               autoContrast
             >
-              <Text fw={800} fz={18}>
-                E
-              </Text>
+              {/* 헤더 로고와 같은 학사모 아이콘. 26은 44px 타일에 맞춘 고정 크기 */}
+              <IconSchool size={26} stroke={ICON.stroke} />
             </ThemeIcon>
             <Text fw={800} size="xl">
               EduHub

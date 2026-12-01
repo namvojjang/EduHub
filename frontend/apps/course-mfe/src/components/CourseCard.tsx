@@ -1,7 +1,7 @@
 import { Badge, Box, Button, Card, Group, Text } from '@mantine/core';
 import { categoryColor } from '@eduhub/ui';
 import { Link } from 'react-router-dom';
-import { categoryIcon, coverKey } from '../lib/categoryVisual';
+import { CoverGlass, categoryIcon, coverBackground, coverKey } from '../lib/categoryVisual';
 
 interface CourseCardProps {
   id?: number; // 생성된 API 타입이 모두 선택값이라 그대로 받는다
@@ -9,7 +9,8 @@ interface CourseCardProps {
   category?: string;
 }
 
-// 과정 목록의 카드 한 장(시안 ①): 분류 그라데이션 커버(분류 배지 + 아이콘 타일) + 제목 + "자세히".
+// 과정 목록의 카드 한 장(시안 ①): 커버(오로라 배경 + 유리 도형, 분류 배지 + 아이콘 타일) + 제목 + "자세히".
+// 커버 배경 시안 비교: docs/design/card-cover-options.html(A 오로라 + D 유리 도형을 합침).
 // 키보드는 "자세히" 링크로 접근한다.
 // 설명·회차·남은 자리는 목록 API에 없어서 넣지 않는다(설계 Q3: 회차 요약은 백엔드 작업으로 따로).
 export function CourseCard({ id, title, category }: CourseCardProps) {
@@ -29,10 +30,9 @@ export function CourseCard({ id, title, category }: CourseCardProps) {
         h={92}
         pos="relative"
         data-testid="course-cover"
-        style={{
-          background: `linear-gradient(135deg, var(--eduhub-cover-${key}-a), var(--eduhub-cover-${key}-b))`,
-        }}
+        style={{ background: coverBackground(key), overflow: 'hidden' }}
       >
+        <CoverGlass />
         <Badge
           variant="filled"
           bg="var(--eduhub-surface-raised)"
