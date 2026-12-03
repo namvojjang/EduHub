@@ -29,7 +29,10 @@ describe('useCourseAdminActions', () => {
     });
 
     expect(response).toEqual(created);
-    expect(courseAdminApi.createCourse).toHaveBeenCalledWith({ title: 'Java 기초', category: '개발' });
+    expect(courseAdminApi.createCourse).toHaveBeenCalledWith({
+      title: 'Java 기초',
+      category: '개발',
+    });
     expect(result.current.pending).toBe(false);
   });
 

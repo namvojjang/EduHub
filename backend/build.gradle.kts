@@ -3,6 +3,11 @@ plugins {
     id("org.springframework.boot") version "2.7.18"
     id("io.spring.dependency-management") version "1.0.15.RELEASE"
     id("com.diffplug.spotless") version "5.17.1"
+    jacoco
+}
+
+jacoco {
+    toolVersion = "0.8.8" // Java 8 호환 마지막 계열
 }
 
 group = "com.example"
@@ -60,4 +65,31 @@ spotless {
     java {
         googleJavaFormat("1.7")
     }
+}
+
+// NFR-05: 서비스 계층(`*Service`) 라인 커버리지 70% 이상
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+}
+
+tasks.jacocoTestCoverageVerification {
+    dependsOn(tasks.jacocoTestReport)
+    violationRules {
+        rule {
+            element = "CLASS"
+            includes = listOf("com.example.eduhub.*.*Service")
+            limit {
+                counter = "LINE"
+                minimum = "0.70".toBigDecimal()
+            }
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(tasks.jacocoTestCoverageVerification)
 }
