@@ -49,3 +49,7 @@ $RECYCLE.BIN/
 # ===== 배포된 화면 파일 (NFR-06) =====
 # scripts/deploy-frontend가 만드는 run/web은 저장소에 넣지 않는다.
 run/
+
+# ===== GitHub Actions 셀프호스트 러너 설치본 (NFR-06 B) =====
+# 이 PC에만 있는 러너 실행 파일이며 저장소에 커밋하지 않는다.
+actions-runner/
