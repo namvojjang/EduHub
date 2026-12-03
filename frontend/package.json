@@ -10,7 +10,8 @@
     "dev:shell": "npm run dev -w apps/shell",
     "dev:course": "npm run dev -w apps/course-mfe",
     "dev:enrollment": "npm run dev -w apps/enrollment-mfe",
-    "test": "npm test --workspaces --if-present"
+    "test": "npm test --workspaces --if-present",
+    "format:check": "prettier --check \"apps/*/src/**/*.{ts,tsx}\" \"packages/http/src/**/*.{ts,tsx}\" \"packages/ui/src/**/*.{ts,tsx}\""
   },
   "devDependencies": {
     "prettier": "3.9.10"

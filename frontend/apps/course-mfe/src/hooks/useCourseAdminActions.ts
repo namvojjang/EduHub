@@ -15,7 +15,7 @@ import { courseAdminApi } from '@eduhub/http';
 export function useCourseAdminActions() {
   const [pending, setPending] = useState(false);
 
-  const run = useCallback(async <T,>(request: () => Promise<{ data: T }>): Promise<T> => {
+  const run = useCallback(async <T>(request: () => Promise<{ data: T }>): Promise<T> => {
     setPending(true);
     try {
       return (await request()).data;

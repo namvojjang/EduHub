@@ -21,7 +21,9 @@ describe('useCourses', () => {
       size: 10,
       totalElements: 21,
     };
-    listMock.mockResolvedValue({ data: page } as unknown as Awaited<ReturnType<typeof courseApi.list>>);
+    listMock.mockResolvedValue({ data: page } as unknown as Awaited<
+      ReturnType<typeof courseApi.list>
+    >);
 
     const { result } = renderHook(() =>
       useCourses({ keyword: 'java', category: '개발', page: 2, size: 10 }),
@@ -40,7 +42,9 @@ describe('useCourses', () => {
       data: { content: [], page: 0, size: 20, totalElements: 0 },
     } as unknown as Awaited<ReturnType<typeof courseApi.list>>);
 
-    const { result } = renderHook(() => useCourses({ keyword: '', category: '', page: 0, size: 20 }));
+    const { result } = renderHook(() =>
+      useCourses({ keyword: '', category: '', page: 0, size: 20 }),
+    );
 
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(listMock).toHaveBeenCalledWith(undefined, undefined, 0, 20);
@@ -49,7 +53,9 @@ describe('useCourses', () => {
   it('실패하면 error를 채운다', async () => {
     listMock.mockRejectedValue(new Error('Network Error'));
 
-    const { result } = renderHook(() => useCourses({ keyword: '', category: '', page: 0, size: 20 }));
+    const { result } = renderHook(() =>
+      useCourses({ keyword: '', category: '', page: 0, size: 20 }),
+    );
 
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.error?.message).toBe('Network Error');
