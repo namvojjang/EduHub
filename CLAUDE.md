@@ -22,7 +22,7 @@ cd backend && ./gradlew spotlessApply   # 포맷 적용
 cd backend && ./gradlew bootRun         # 실행 (dev 프로필, .env.example의 DB 변수 필요)
 ```
 
-한 주소 배포(NFR-06): 화면은 `npm run build:deploy -w apps/<앱>`(frontend/) 후 `.scriptsdeploy-frontend.ps1 -App <앱> [-Rollback]`로 `run/web`에 배포하고, 백엔드(8080)가 서비스한다.
+한 주소 배포(NFR-06): 화면은 `npm run build:deploy -w apps/<앱>`(frontend/) 후 `.scriptsdeploy-frontend.ps1 -App <앱> [-Rollback]`로 `run/web`에 배포하고, 백엔드(8080)가 서비스한다. 이 PC는 앞단에 nginx(저장소 밖 설치, 설정은 `scripts/nginx/eduhub.conf`로 관리)를 두어 80번 포트에서 운영(8080)·스테이징(8081, NFR-06 B단계)을 `eduhub.local`/`staging.eduhub.local`로 통합한다. 80번이 기본 진입점이고, 8080/8081 직접 접속은 그대로 열려 있다(디버깅용으로 남겨둠, 막지 않음).
 
 프론트엔드 명령(테스트·빌드·세 앱 실행)은 `frontend/CLAUDE.md`에 있다. 확인한 명령만 적고 추측해서 쓰지 않는다.
 
