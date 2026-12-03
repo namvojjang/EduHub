@@ -37,7 +37,11 @@ export function useAdminCourses({
       })
       .catch((e: unknown) => {
         if (!ignore) {
-          setState({ data: null, loading: false, error: e instanceof Error ? e : new Error(String(e)) });
+          setState({
+            data: null,
+            loading: false,
+            error: e instanceof Error ? e : new Error(String(e)),
+          });
         }
       });
 
