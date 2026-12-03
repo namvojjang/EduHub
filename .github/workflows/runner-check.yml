@@ -1,0 +1,14 @@
+name: Runner Check (Staging)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: [self-hosted, windows, eduhub-staging]
+    steps:
+      - name: 러너 상태 확인
+        shell: pwsh
+        run: echo "러너 eduhub-staging 정상"

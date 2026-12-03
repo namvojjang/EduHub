@@ -1,0 +1,69 @@
+name: Deploy Backend (Staging)
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**"]
+  workflow_dispatch:
+    inputs:
+      rollback:
+        description: "true면 빌드를 건너뛰고 이전 버전으로 롤백한다"
+        type: boolean
+        default: false
+      version:
+        description: "되돌릴 버전(커밋 SHA 12자리). 비우면 previous.txt"
+        required: false
+        type: string
+
+concurrency:
+  group: deploy-backend-staging
+  cancel-in-progress: false # 배포 도중 취소하면 중간 상태가 남을 수 있어 대기시킨다
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ !inputs.rollback }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '8', cache: gradle }
+      - run: ./gradlew bootJar
+        working-directory: backend
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-jar
+          path: backend/build/libs/*.jar
+          retention-days: 30
+
+  deploy:
+    needs: [build]
+    if: ${{ !failure() && !cancelled() }} # build 실패·취소 시 승인 요청까지 가지 않는다(rollback은 build가 skip이라 통과)
+    runs-on: [self-hosted, windows, eduhub-staging]
+    environment: staging # 필수 승인자 게이트용(비밀·경로는 Secrets/Variables가 아니라 이 PC의 고정 C:\eduhub-staging\ 경로와 로컬 .env — 설계명세 4-0)
+    steps:
+      - uses: actions/checkout@v4 # 배포 스크립트 자체를 받기 위해 필요(C1). 상태 폴더는 클론 밖이라 clean에 안 지워짐
+      - name: (빌드 결과일 때만) jar 받기
+        if: ${{ !inputs.rollback }}
+        uses: actions/download-artifact@v4
+        with: { name: backend-jar, path: .\artifact }
+      - name: 되돌릴 버전 검증
+        if: ${{ inputs.rollback && inputs.version != '' }}
+        shell: pwsh
+        run: |
+          if ($env:ROLLBACK_VERSION -notmatch '^[0-9a-f]{12}$') { throw "버전은 커밋 SHA 12자리여야 합니다" }
+        env:
+          ROLLBACK_VERSION: ${{ inputs.version }}
+      - name: 배포 또는 롤백
+        shell: pwsh
+        run: |
+          if ($env:ROLLBACK -eq 'true') {
+            .\scripts\deploy-backend.ps1 -Rollback -Version $env:ROLLBACK_VERSION
+          } else {
+            $jarPath = (Get-ChildItem .\artifact\*.jar).FullName
+            .\scripts\deploy-backend.ps1 -JarPath $jarPath -CommitSha $env:GITHUB_SHA.Substring(0, 12)
+          }
+        env:
+          ROLLBACK: ${{ inputs.rollback }}
+          ROLLBACK_VERSION: ${{ inputs.version }}
