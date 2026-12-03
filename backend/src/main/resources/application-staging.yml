@@ -1,0 +1,19 @@
+# 스테이징(이 PC의 PostgreSQL). 값은 환경 변수로만 받는다 — 기본값 없음(NFR-03, NFR-06).
+# 개발과 달리 접속 정보가 없으면 기동을 실패시킨다(실수로 dev DB에 붙는 사고 방지).
+# 포트는 개발(8080)과 겹치지 않게 8081로 고정 — 이 PC가 개발·스테이징 겸용이기 때문(결정 사항, 7절).
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+springdoc:
+  swagger-ui:
+    enabled: false   # 스테이징부터는 API 문서 화면을 끈다
+
+logging:
+  level:
+    root: INFO
